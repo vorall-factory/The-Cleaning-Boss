@@ -6,7 +6,7 @@ clients, hiring and running a team, growing. Made by the team behind Eclat NYC a
 **Every day:** an 8-12 minute video at 5:00 AM New York + a Short at 7:00 AM (made the evening before, 9:17 PM).
 
 ## BookingGecko (owner rule)
-- Every video: one natural recommendation near the end + a trackable link in the description and the Short
+- Every video: a "Today's Sponsor" segment tied to the topic ("Since we're talking about..., today's sponsor is BookingGecko") + a trackable link in the description and the Short
   (utm_campaign=cleaningboss, utm_content = the video's title) so you can see which videos bring sign-ups.
 - About 1 video in 5 is built around a problem BookingGecko solves (no-shows, getting paid, recurring clients...).
 - Comments: business owners with a problem BookingGecko solves get a useful tip + a plain-text invite, and you get

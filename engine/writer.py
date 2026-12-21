@@ -92,18 +92,26 @@ Return JSON:
   "youtube": {{"description": "...", "hashtags": ["#..."], "tags": ["..."]}}}}
 """
 
-BG_NATURAL = """BOOKINGGECKO (OWNER RULE - every video): once, near the end (in the last two sections), one or two
-   natural sentences recommending BookingGecko where it fits the topic - e.g. "To stop chasing payments, I use
-   BookingGecko, the app our team built for cleaning businesses: the card is saved when they book and charged on
-   the day. You can start free at bookinggecko.com." Honest, never pushy, only true facts: {facts}"""
+BG_NATURAL = """TODAY'S SPONSOR READ (OWNER RULE - every video): one short sponsor segment (60-110 words, 3-5 scenes,
+   its own short section headed "Today's Sponsor") placed where the topic naturally connects - usually after the
+   first or second section, never in the hook. Open by tying it to what we are talking about, in this style:
+   "Since we're talking about [today's topic / the problem just explained], let me tell you about today's sponsor,
+   BookingGecko - the app our team built for cleaning businesses." Then show exactly how BookingGecko helps with
+   THIS topic (pick the 1-2 features that fit, e.g. pricing video -> instant prices on your booking page and quotes
+   with your logo; getting clients -> free booking website and Google review requests; no-shows -> card saved at
+   booking, deposits and no-show fees; hiring -> team app with checklists, job photos and payroll), and end with
+   "You can start free at bookinggecko.com - the link is in the description." Then go straight back to the lesson
+   ("Now, back to..."). Warm, confident, never pushy. Only true facts: {facts}"""
 
 BG_DEDICATED = """BOOKINGGECKO VIDEO (OWNER RULE - about 1 in 5 videos, and TODAY is one): teach how to solve the
-   problem step by step (useful even without the app), then show how BookingGecko does it for you - the specific
-   features that solve it, in a short "here's how I set it up" section. Say clearly it's the app our team built.
-   Invite them to start free at bookinggecko.com once in the middle and once at the end. Only true facts: {facts}"""
+   problem step by step (useful even without the app). Around the middle, bring in today's sponsor the same way:
+   "Since we're talking about [the problem], this is exactly why today's sponsor, BookingGecko - the app our team
+   built - ..." and give a short "here's how I set it up" section showing the specific features that solve it.
+   Invite them to start free at bookinggecko.com (link in the description) in that section and once at the end.
+   Only true facts: {facts}"""
 
 
-RULES_VERSION = 1          # raise this whenever the writing rules change: older saved drafts are written again
+RULES_VERSION = 2          # raise this whenever the writing rules change: older saved drafts are written again
 
 
 _EMOJI = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u200D]")
