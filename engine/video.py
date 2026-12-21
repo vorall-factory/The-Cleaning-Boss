@@ -182,9 +182,9 @@ def _pick_for_thumbnail(script: dict):
     try:
         from .gemini import ask
         listing = "\n".join(f"{i}: {m.label[:200]}" for i, m in enumerate(pool[:120]))
-        out = ask("You pick the YouTube thumbnail picture for the travel video \"" + str(script.get("title", "")) + "\".\n"
-                  "It must STOP THE SCROLL when tiny on a phone: a striking, colourful place or a person's face, a clear "
-                  "subject, strong light. It must show what the title is about.\nPictures (number: what it shows):\n"
+        out = ask("You pick the YouTube thumbnail picture for the cleaning-business video \"" + str(script.get("title", "")) + "\".\n"
+                  "It must STOP THE SCROLL when tiny on a phone: a sparkling clean result, a cleaner at work or a person's face, a "
+                  "clear subject, strong light. It must show what the title is about.\nPictures (number: what it shows):\n"
                   + listing + '\nReturn JSON: {"pick": <number>}', "gemini-flash-latest", temperature=0.2)
         if isinstance(out, list):
             out = out[0] if out and isinstance(out[0], dict) else {}

@@ -110,8 +110,8 @@ def apply(text: str, extra: dict | None = None) -> str:
     return "".join(out)
 
 
-ASK = """List every place name, people name or other non-English word in this travel video script that an American
-text-to-speech voice might say wrong (cities, towns, regions, countries with unusual names, tribes, foods...).
+ASK = """List every place name, people name or other non-English word in this video script that an American
+text-to-speech voice might say wrong (cities, brand names, products, people's names...).
 For each, give how a well-informed American documentary narrator says it, in this exact sound alphabet:
 vowels: æ (cat) ɑ (father) ə (about) ɛ (bed) ɪ (sit) i (see) u (blue) ʊ (book) ʌ (cup) ɔ (law) A (say) I (eye)
 O (go) W (now) Y (boy); consonants: b d f ɡ h j (yes) k l m n ŋ (sing) p ɹ (red) s ʃ (she) t θ (thin) ð (this)

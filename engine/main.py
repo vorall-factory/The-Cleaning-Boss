@@ -179,7 +179,7 @@ def check(cfg: dict, model: str) -> int:
             state.pop(k)
         state["playlist"] = pl
         d.write_json(folder, "state.json", state)
-        return f"playlist named after the channel ready" + (f" (older ones still there: {leftover})" if leftover else "")
+        return "playlist named after the channel ready" + (f" (older ones still there: {leftover})" if leftover else "")
 
     def pixabay():
         used = set()

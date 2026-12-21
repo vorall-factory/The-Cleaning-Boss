@@ -151,6 +151,6 @@ if __name__ == "__main__":
     from . import google_io
     ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     cfg = yaml.safe_load(open(os.path.join(ROOT, "config.yaml")))
-    raise SystemExit(run("Around the Big Globe", [(cfg["channel"]["name"], google_io.YouTube("YT_REFRESH_TOKEN"))],
+    raise SystemExit(run(cfg["channel"]["name"], [(cfg["channel"]["name"], google_io.YouTube("YT_REFRESH_TOKEN"))],
                          "video.yml", lambda m: {"mode": "normal"},
                          lambda s, h: google_io.send_email(cfg["alert_email"], s, h)))
