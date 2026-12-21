@@ -15,13 +15,16 @@ clients, hiring and running a team, growing. Made by the team behind Eclat NYC a
 ## How a video is made
 1. **Topic** - learns from cleaning-business videos with 30,000+ views; never a copy, never a repeat.
 2. **Script** - an experienced owner talking to you: step-by-step, honest number ranges, scripts to copy, easy words.
-3. **Pictures** - Pixabay clips and photos of real cleaning work (Gemini checks each one fits the narration), then
-   Flux (optional, if Cloudflare keys are added), then price / checklist cards drawn by code. Never stops.
+3. **Pictures** - Pixabay ONLY (no AI pictures). Guardrails: tags must be about cleaning / homes / offices / small
+   business and contain no off-topic word (animals, trash, dumps, nature, travel...); then Gemini LOOKS at every
+   candidate next to the narration and rejects anything that doesn't clearly fit. If nothing fits, the bot draws a
+   matching illustration by code (money, calendar, phone, checklist, team, reviews, growth, time, house) or a card -
+   never a random clip. Never stops.
 4. **Voice** - am_liam main; am_echo or af_heart when better suited.
 
 ## Secrets (Settings -> Secrets and variables -> Actions)
 GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET (DFZ-Supercharged), DRIVE_REFRESH_TOKEN, YT_REFRESH_TOKEN (The Cleaning Boss
-channel), GEMINI_API_KEY, PIXABAY_API_KEY. Optional: CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN.
+channel), GEMINI_API_KEY, PIXABAY_API_KEY.
 
 ## Buttons (Actions -> The Cleaning Boss daily video -> Run workflow)
 test (preview, no upload) - check (test every login) - publish_now - normal - remake.

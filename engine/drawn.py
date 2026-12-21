@@ -281,29 +281,265 @@ def card_picture(title: str, rows: list) -> Image.Image:
     return _to_pil(s)
 
 
+def _sparkle(ctx, x, y, r, col, a=1.0):
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.set_source_rgba(*col, a)
+    ctx.move_to(0, -r)
+    ctx.curve_to(r * .15, -r * .15, r * .15, -r * .15, r, 0)
+    ctx.curve_to(r * .15, r * .15, r * .15, r * .15, 0, r)
+    ctx.curve_to(-r * .15, r * .15, -r * .15, r * .15, -r, 0)
+    ctx.curve_to(-r * .15, -r * .15, -r * .15, -r * .15, 0, -r)
+    ctx.close_path()
+    ctx.fill()
+    ctx.restore()
+
+
+def _bottle(ctx, cx, cy, sc):
+    """The Cleaning Boss icon: a spray bottle wearing a crown."""
+    u = sc / 100.0
+    TEAL = (0.10, 0.76, 0.69)
+    NAVY = (0.06, 0.15, 0.26)
+    x0, y0, w, h, r = cx - 30 * u, cy - 5 * u, 60 * u, 75 * u, 12 * u
+    ctx.set_source_rgb(*TEAL)
+    ctx.new_path()
+    ctx.arc(x0 + w - r, y0 + h - r, r, 0, math.pi / 2)
+    ctx.arc(x0 + r, y0 + h - r, r, math.pi / 2, math.pi)
+    ctx.line_to(x0, y0 + 10 * u)
+    ctx.curve_to(x0, y0, x0 + 5 * u, y0 - 6 * u, x0 + 12 * u, y0 - 8 * u)
+    ctx.line_to(x0 + w - 12 * u, y0 - 8 * u)
+    ctx.curve_to(x0 + w - 5 * u, y0 - 6 * u, x0 + w, y0, x0 + w, y0 + 10 * u)
+    ctx.close_path()
+    ctx.fill()
+    ctx.set_source_rgba(1, 1, 1, .9)
+    ctx.rectangle(x0 + 10 * u, y0 + 25 * u, w - 20 * u, 22 * u)
+    ctx.fill()
+    ctx.set_source_rgb(*NAVY)
+    ctx.rectangle(x0 + 16 * u, y0 + 33 * u, w - 32 * u, 6 * u)
+    ctx.fill()
+    ctx.set_source_rgb(1, 1, 1)
+    ctx.rectangle(cx - 12 * u, y0 - 22 * u, 24 * u, 15 * u)
+    ctx.fill()
+    ctx.new_path()
+    ctx.move_to(cx - 26 * u, y0 - 22 * u)
+    ctx.line_to(cx + 20 * u, y0 - 22 * u)
+    ctx.line_to(cx + 26 * u, y0 - 36 * u)
+    ctx.line_to(cx - 30 * u, y0 - 36 * u)
+    ctx.close_path()
+    ctx.fill()
+    ctx.rectangle(cx - 46 * u, y0 - 36 * u, 20 * u, 8 * u)
+    ctx.fill()
+    ctx.set_source_rgb(*GOLD)
+    by = y0 - 40 * u
+    ctx.new_path()
+    for px, py in [(-26, 0), (-30, -26), (-14, -12), (0, -32), (14, -12), (30, -26), (26, 0)]:
+        ctx.line_to(cx + px * u, by + py * u)
+    ctx.close_path()
+    ctx.fill()
+    _sparkle(ctx, cx + 48 * u, y0 + 5 * u, 14 * u, GOLD)
+    _sparkle(ctx, cx + 40 * u, y0 + 40 * u, 8 * u, WHITE, .9)
+
+
 def plain_picture(text: str = "", seed: int = 0) -> Image.Image:
-    """Always works: a faint world map with a soft glowing globe ring (and the place name, if any)."""
-    s, ctx = _surface()
-    _faint_world(ctx, 0.45)
-    cx, cy = W * (0.35 + (seed % 7) * 0.05), H * 0.38
-    for r, a in ((260, 0.06), (190, 0.10), (130, 0.16)):
-        ctx.arc(cx, cy, r, 0, 2 * math.pi)
-        ctx.set_source_rgba(*GOLD, a)
+    """Always works: The Cleaning Boss brand card (navy, soft light, sparkles, the spray-bottle icon) - used only
+    when no Pixabay footage fits the scene (never a random clip)."""
+    import random
+    s = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
+    ctx = cairo.Context(s)
+    g = cairo.LinearGradient(0, 0, W, H)
+    g.add_color_stop_rgb(0, 0.02, 0.07, 0.14)
+    g.add_color_stop_rgb(0.5, 0.06, 0.15, 0.26)
+    g.add_color_stop_rgb(1, 0.02, 0.07, 0.14)
+    ctx.set_source(g)
+    ctx.paint()
+    ctx.set_source_rgba(0.10, 0.76, 0.69, 0.07)
+    for k in range(6):
+        x = 100 + k * 360
+        ctx.move_to(x, 0)
+        ctx.line_to(x + 140, 0)
+        ctx.line_to(x - 220, H)
+        ctx.line_to(x - 360, H)
+        ctx.close_path()
         ctx.fill()
-    ctx.set_source_rgba(*GOLD, 0.8)
-    ctx.set_line_width(3)
-    ctx.arc(cx, cy, 130, 0, 2 * math.pi)
-    ctx.stroke()
-    for k in (-0.6, 0, 0.6):                                    # globe lines
-        ctx.save()
-        ctx.translate(cx, cy)
-        ctx.scale(max(0.05, 1 - abs(k)), 1)
-        ctx.arc(0, 0, 130, 0, 2 * math.pi)
-        ctx.restore()
-        ctx.stroke()
-    ctx.move_to(cx - 130, cy)
-    ctx.line_to(cx + 130, cy)
-    ctx.stroke()
+    rnd = random.Random(seed)
+    for _ in range(26):
+        _sparkle(ctx, rnd.uniform(0, W), rnd.uniform(0, H * 0.68), rnd.uniform(5, 14),
+                 GOLD if rnd.random() < .5 else WHITE, rnd.uniform(.25, .6))
+    _bottle(ctx, W * (0.42 + (seed % 5) * 0.04), H * 0.36, 260)
     if text:
         _text(ctx, str(text).upper()[:40], W / 2, H * 0.12, 70, GOLD)
     return _to_pil(s)
+
+
+# ---------------------------------------------------------------- illustrations drawn by code (no Pixabay fit)
+TEAL_C = (0.10, 0.76, 0.69)
+NAVY_C = (0.06, 0.15, 0.26)
+ILLUSTRATIONS = {          # kind: words in the narration that call for it (first match wins)
+    "money":     ["price", "pricing", "charge", "$", "dollar", "money", "profit", "pay", "paid", "payment", "rate", "cost", "income", "earn"],
+    "calendar":  ["schedule", "calendar", "book", "booking", "appointment", "recurring", "weekly", "every week", "monday", "date"],
+    "stars":     ["review", "reviews", "rating", "stars", "referral", "happy client", "trust", "reputation"],
+    "growth":    ["grow", "growth", "scale", "more clients", "double", "expand", "contract", "commercial"],
+    "clock":     ["no-show", "no-shows", "cancel", "cancellation", "late", "on time", "waste time", "hours", "deadline"],
+    "phone":     ["phone", "call", "text", "app", "message", "dm", "online", "website", "google", "instagram", "facebook"],
+    "checklist": ["checklist", "step", "steps", "list", "plan", "process", "system", "quality", "license", "insurance"],
+    "team":      ["hire", "hiring", "team", "cleaners", "employee", "staff", "crew", "worker", "partner"],
+    "house":     ["home", "house", "client", "customer", "apartment", "airbnb", "move-out", "move out", "deep clean"],
+}
+
+
+def illustration_kind(text: str, avoid: str = "") -> str:
+    t = " " + str(text or "").lower() + " "
+    hits = [k for k, words in ILLUSTRATIONS.items()
+            if any((w in t) if not w[0].isalnum() else re.search(r"(?<![a-z])" + re.escape(w) + r"(?![a-z])", t) for w in words)]
+    hits = [k for k in hits if k != avoid]
+    if hits:
+        return hits[0]
+    return "bottle" if avoid != "bottle" else "house"
+
+
+def _rrect(ctx, x, y, w, h, r):
+    ctx.new_path()
+    ctx.arc(x + w - r, y + r, r, -math.pi / 2, 0)
+    ctx.arc(x + w - r, y + h - r, r, 0, math.pi / 2)
+    ctx.arc(x + r, y + h - r, r, math.pi / 2, math.pi)
+    ctx.arc(x + r, y + r, r, math.pi, 3 * math.pi / 2)
+    ctx.close_path()
+
+
+def _draw_kind(ctx, kind, cx, cy, u):
+    lw = 9 * u
+    ctx.set_line_width(lw)
+    ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    ctx.set_line_join(cairo.LINE_JOIN_ROUND)
+    if kind == "money":
+        for i, dx in enumerate((-70, 0, 70)):                 # stack of coins + dollar sign
+            for k in range(3 + i):
+                ctx.set_source_rgb(*GOLD)
+                ctx.save(); ctx.translate(cx + dx * u, cy + 90 * u - k * 26 * u); ctx.scale(1, .35)
+                ctx.arc(0, 0, 55 * u, 0, 2 * math.pi); ctx.restore(); ctx.fill()
+                ctx.set_source_rgba(0, 0, 0, .25)
+                ctx.save(); ctx.translate(cx + dx * u, cy + 90 * u - k * 26 * u); ctx.scale(1, .35)
+                ctx.arc(0, 0, 55 * u, 0, 2 * math.pi); ctx.restore(); ctx.set_line_width(3 * u); ctx.stroke()
+        _text(ctx, "$", cx, cy - 40 * u, 150 * u, TEAL_C, FONT_TITLE)
+    elif kind == "calendar":
+        ctx.set_source_rgb(1, 1, 1); _rrect(ctx, cx - 150 * u, cy - 120 * u, 300 * u, 260 * u, 24 * u); ctx.fill()
+        ctx.set_source_rgb(*TEAL_C); _rrect(ctx, cx - 150 * u, cy - 120 * u, 300 * u, 70 * u, 24 * u); ctx.fill()
+        for r in range(3):
+            for c in range(4):
+                x, y = cx - 115 * u + c * 70 * u, cy - 25 * u + r * 52 * u
+                ctx.set_source_rgb(*(GOLD if (r, c) in ((0, 1), (1, 3), (2, 0)) else (0.85, 0.89, 0.92)))
+                _rrect(ctx, x, y, 50 * u, 36 * u, 8 * u); ctx.fill()
+        ctx.set_source_rgb(*NAVY_C); ctx.set_line_width(7 * u)                   # check on a booked day
+        ctx.move_to(cx - 38 * u, cy - 8 * u); ctx.line_to(cx - 28 * u, cy + 2 * u); ctx.line_to(cx - 10 * u, cy - 18 * u); ctx.stroke()
+    elif kind == "phone":
+        ctx.set_source_rgb(1, 1, 1); _rrect(ctx, cx - 85 * u, cy - 150 * u, 170 * u, 300 * u, 28 * u); ctx.fill()
+        ctx.set_source_rgb(*NAVY_C); _rrect(ctx, cx - 72 * u, cy - 125 * u, 144 * u, 240 * u, 12 * u); ctx.fill()
+        for k, wdt in enumerate((100, 80, 110)):                                  # chat bubbles / bookings
+            ctx.set_source_rgb(*(TEAL_C if k != 1 else GOLD))
+            _rrect(ctx, cx - 58 * u + (k == 1) * 20 * u, cy - 100 * u + k * 62 * u, wdt * u, 42 * u, 14 * u); ctx.fill()
+        _sparkle(ctx, cx + 120 * u, cy - 120 * u, 26 * u, GOLD)
+    elif kind == "checklist":
+        ctx.set_source_rgb(1, 1, 1); _rrect(ctx, cx - 130 * u, cy - 150 * u, 260 * u, 300 * u, 20 * u); ctx.fill()
+        for k in range(4):
+            y = cy - 100 * u + k * 62 * u
+            ctx.set_source_rgb(*TEAL_C); _rrect(ctx, cx - 100 * u, y, 36 * u, 36 * u, 6 * u); ctx.fill()
+            if k < 3:
+                ctx.set_source_rgb(1, 1, 1); ctx.set_line_width(6 * u)
+                ctx.move_to(cx - 92 * u, y + 18 * u); ctx.line_to(cx - 84 * u, y + 27 * u); ctx.line_to(cx - 70 * u, y + 9 * u); ctx.stroke()
+            ctx.set_source_rgb(0.78, 0.83, 0.88); _rrect(ctx, cx - 45 * u, y + 10 * u, 140 * u, 16 * u, 8 * u); ctx.fill()
+    elif kind == "team":
+        for dx, col, s in ((-110, TEAL_C, .85), (110, TEAL_C, .85), (0, GOLD, 1.0)):
+            ctx.set_source_rgb(*col)
+            ctx.arc(cx + dx * u, cy - 60 * u * s, 42 * u * s, 0, 2 * math.pi); ctx.fill()
+            ctx.save(); ctx.translate(cx + dx * u, cy + 70 * u); ctx.scale(1, .9)
+            ctx.arc(0, 0, 80 * u * s, math.pi, 2 * math.pi); ctx.restore(); ctx.fill()
+    elif kind == "stars":
+        for k, dx in enumerate((-150, -75, 0, 75, 150)):
+            ctx.set_source_rgb(*GOLD)
+            ctx.new_path()
+            for j in range(10):
+                r = (34 if j % 2 == 0 else 15) * u
+                a = -math.pi / 2 + j * math.pi / 5
+                ctx.line_to(cx + dx * u + r * math.cos(a), cy + r * math.sin(a))
+            ctx.close_path(); ctx.fill()
+        ctx.set_source_rgb(1, 1, 1); _rrect(ctx, cx - 160 * u, cy + 60 * u, 320 * u, 60 * u, 16 * u); ctx.fill()
+        ctx.set_source_rgb(0.78, 0.83, 0.88); _rrect(ctx, cx - 135 * u, cy + 82 * u, 220 * u, 16 * u, 8 * u); ctx.fill()
+    elif kind == "growth":
+        for k, hgt in enumerate((70, 120, 170, 230)):
+            ctx.set_source_rgb(*(TEAL_C if k < 3 else GOLD))
+            _rrect(ctx, cx - 150 * u + k * 80 * u, cy + 120 * u - hgt * u, 55 * u, hgt * u, 8 * u); ctx.fill()
+        ctx.set_source_rgb(1, 1, 1); ctx.set_line_width(9 * u)
+        ctx.move_to(cx - 150 * u, cy + 20 * u); ctx.line_to(cx - 40 * u, cy - 30 * u); ctx.line_to(cx + 30 * u, cy - 10 * u)
+        ctx.line_to(cx + 150 * u, cy - 130 * u); ctx.stroke()
+        ctx.move_to(cx + 110 * u, cy - 135 * u); ctx.line_to(cx + 152 * u, cy - 132 * u); ctx.line_to(cx + 150 * u, cy - 90 * u); ctx.stroke()
+    elif kind == "clock":
+        ctx.set_source_rgb(1, 1, 1); ctx.arc(cx, cy, 140 * u, 0, 2 * math.pi); ctx.fill()
+        ctx.set_source_rgb(*TEAL_C); ctx.set_line_width(14 * u); ctx.arc(cx, cy, 140 * u, 0, 2 * math.pi); ctx.stroke()
+        ctx.set_source_rgb(*NAVY_C); ctx.set_line_width(12 * u)
+        ctx.move_to(cx, cy); ctx.line_to(cx, cy - 90 * u); ctx.stroke()
+        ctx.move_to(cx, cy); ctx.line_to(cx + 65 * u, cy + 30 * u); ctx.stroke()
+        for k in range(12):
+            a = k * math.pi / 6
+            ctx.set_source_rgb(*GOLD) if k % 3 == 0 else ctx.set_source_rgb(0.7, 0.75, 0.8)
+            ctx.arc(cx + 112 * u * math.cos(a), cy + 112 * u * math.sin(a), 7 * u, 0, 2 * math.pi); ctx.fill()
+    elif kind == "house":
+        ctx.set_source_rgb(1, 1, 1); ctx.rectangle(cx - 130 * u, cy - 30 * u, 260 * u, 170 * u); ctx.fill()
+        ctx.set_source_rgb(*TEAL_C); ctx.new_path(); ctx.move_to(cx - 165 * u, cy - 20 * u); ctx.line_to(cx, cy - 150 * u)
+        ctx.line_to(cx + 165 * u, cy - 20 * u); ctx.close_path(); ctx.fill()
+        ctx.set_source_rgb(*GOLD); _rrect(ctx, cx - 30 * u, cy + 50 * u, 60 * u, 90 * u, 6 * u); ctx.fill()
+        ctx.set_source_rgb(*NAVY_C); ctx.rectangle(cx - 105 * u, cy + 10 * u, 50 * u, 45 * u); ctx.fill()
+        ctx.rectangle(cx + 55 * u, cy + 10 * u, 50 * u, 45 * u); ctx.fill()
+        _sparkle(ctx, cx + 150 * u, cy - 120 * u, 30 * u, GOLD); _sparkle(ctx, cx - 160 * u, cy + 100 * u, 18 * u, WHITE, .9)
+    else:
+        _bottle(ctx, cx, cy + 30 * u, 260 * u)
+
+
+def illustration(text: str, seed: int = 0, avoid: str = ""):
+    """A clean, on-brand drawing that matches what the narrator says (money, calendar, phone, checklist, team,
+    reviews, growth, time, house, or the spray bottle). Returns (picture, kind). Never fails."""
+    import random
+    kind = illustration_kind(text, avoid)
+    s = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
+    ctx = cairo.Context(s)
+    g = cairo.LinearGradient(0, 0, W, H)
+    g.add_color_stop_rgb(0, 0.02, 0.07, 0.14)
+    g.add_color_stop_rgb(0.5, 0.06, 0.15, 0.26)
+    g.add_color_stop_rgb(1, 0.02, 0.07, 0.14)
+    ctx.set_source(g)
+    ctx.paint()
+    ctx.set_source_rgba(*TEAL_C, 0.12)
+    ctx.arc(W * 0.5, H * 0.36, 330, 0, 2 * math.pi)
+    ctx.fill()
+    rnd = random.Random(seed)
+    for _ in range(18):
+        _sparkle(ctx, rnd.uniform(0, W), rnd.uniform(0, H * 0.66), rnd.uniform(5, 13),
+                 GOLD if rnd.random() < .5 else WHITE, rnd.uniform(.25, .55))
+    _draw_kind(ctx, kind, W * 0.5, H * 0.36, 1.25)
+    return _to_pil(s), kind
+
+
+def bookinggecko_card(seed: int = 0) -> Image.Image:
+    """OWNER RULE: whenever the narrator talks about BookingGecko, the screen shows the real BookingGecko logo
+    (assets/brand/bookinggecko_logo.png) on a clean light background, with a slow camera move like other scenes."""
+    import random
+    from PIL import ImageDraw
+    bg = Image.new("RGB", (W, H), (244, 251, 246))
+    d = ImageDraw.Draw(bg)
+    rnd = random.Random(seed)
+    for _ in range(14):                                    # soft mint dots
+        x, y, r = rnd.uniform(0, W), rnd.uniform(0, H * 0.7), rnd.uniform(8, 26)
+        d.ellipse([x - r, y - r, x + r, y + r], fill=(214, 241, 226))
+    logo = Image.open(os.path.join(ROOT, "assets", "brand", "bookinggecko_logo.png")).convert("RGBA")
+    px = logo.load()                                       # the file's white background becomes transparent
+    for yy in range(logo.height):
+        for xx in range(logo.width):
+            r, g, b, a = px[xx, yy]
+            if r > 245 and g > 245 and b > 245:
+                px[xx, yy] = (r, g, b, 0)
+    bbox = logo.getbbox()
+    if bbox:
+        logo = logo.crop(bbox)
+    lw = int(W * 0.62)
+    logo = logo.resize((lw, int(logo.height * lw / logo.width)), Image.LANCZOS)
+    bg.paste(logo, ((W - lw) // 2, int(H * 0.36 - logo.height / 2)), logo)
+    return bg

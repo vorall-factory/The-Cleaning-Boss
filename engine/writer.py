@@ -49,9 +49,8 @@ RULES (never break them)
   "cleaning team house", "mopping floor", "vacuum living room", "cleaning bathroom", "woman phone calendar",
   "clean modern kitchen", "airbnb bedroom", "office cleaning", "counting money", "handshake front door").
 - backup: 2-3 broader words if the search finds nothing (e.g. "house cleaning", "cleaning service").
-- image: if no footage exists, one photorealistic picture to make instead (15-40 words): real cleaning work,
-  people shown with dignity, natural light. NEVER text, signs or logos.
-- visual: "footage" for most scenes; "card" when the scene gives 3+ numbers or steps (a price list, a startup
+- visual: "footage" for most scenes (if no real footage clearly fits, the bot draws a matching illustration by code:
+  money, calendar, phone, checklist, team, reviews, growth, time, house); "card" when the scene gives 3+ numbers or steps (a price list, a startup
   budget, a checklist) - at most 1 card per section.
 - card (only when visual is "card"): {{"title": "Deep clean price guide", "rows": [["1 bedroom", "$150-200"],
   ["3 bedrooms", "$250-350"], ...]}} - 3-6 rows, short labels, the same numbers or steps the narration says.
@@ -68,8 +67,6 @@ ALSO WRITE
   text: 2-4 huge words (different from the title) that tease the answer - e.g. "CHARGE THIS", "STOP DOING THIS",
   "$200 PER CLEAN?", "FIRST 10 CLIENTS". The highlight = the 1-2 strongest words.
   place: "". search: 2-4 words for a striking real photo (e.g. "professional cleaner kitchen").
-  image: a striking photorealistic picture: a confident cleaning business owner or cleaner at work in a bright
-  modern home, clear subject on the RIGHT side (the words go on the left).
 - short: a stand-alone 40-55 second vertical Short with the most useful tip from the video (95-125 words in 5-8
   scenes), a strong hook in the first sentence, ending with a line that makes people want the full video.
   Same scene fields (layout ignored). Its title: max 70 characters.

@@ -3,8 +3,8 @@
 Each scene tries, in order, until one works:
   1. a Pixabay VIDEO CLIP of the place (real footage)
   2. a Pixabay PHOTO of the place (shown with a slow camera move)
-  3. a FLUX picture made for the scene (Cloudflare, this channel's own free account)
-  4. a picture DRAWN BY CODE: a map of the place, or a globe card - this step cannot fail
+  3. a picture DRAWN BY CODE: a price / checklist card or the channel's brand card - this step cannot fail
+(No AI pictures on this channel: Pixabay only.)
 
 Scenes the writer marked "map" or "card" go straight to the drawing (a planned map / number card).
 
@@ -13,7 +13,7 @@ Before anything is downloaded, Gemini LOOKS at the preview pictures of the top P
 next to that scene's words, and accepts only one that clearly shows the same subject and the right place -
 never random cows, a dump, an unrelated street, the wrong country, a different landmark. If Gemini can't look
 (busy / quota), the strict backup rule applies: the tags must name the place AND share a subject word with the
-scene, otherwise no Pixabay footage is used. A scene with nothing that fits gets a Flux picture made for it, or a map.
+scene AND a cleaning word, otherwise no Pixabay footage is used. A scene with nothing that fits gets a card.
 
 Right place only: when a scene is about a named place ("Medellin, Colombia"), a Pixabay result is used only if
 its tags name that city or country - so a Medellin scene never shows Mexico City.
@@ -32,7 +32,7 @@ from dataclasses import dataclass, field
 import requests
 from PIL import Image
 
-from . import aiart, drawn
+from . import drawn
 
 API_PHOTO = "https://pixabay.com/api/"
 API_VIDEO = "https://pixabay.com/api/videos/"
@@ -40,13 +40,13 @@ CACHE = os.environ.get("FOOTAGE_CACHE", "/tmp/footage_cache")
 _search_cache: dict = {}
 _last_call = [0.0]
 _off = [False]
-COUNTS = {"clip": 0, "photo": 0, "flux": 0, "map": 0, "card": 0, "drawn": 0, "rejected": 0}
+COUNTS = {"clip": 0, "photo": 0, "map": 0, "card": 0, "drawn": 0, "rejected": 0}
 
 
 @dataclass
 class Media:
-    kind: str                         # clip | photo | flux | map | card | drawn
-    image: Image.Image | None = None  # still picture (photo, flux, map, card, drawn) or a clip's preview frame
+    kind: str                         # clip | photo | map | card | drawn
+    image: Image.Image | None = None  # still picture (photo, map, card, drawn) or a clip's preview frame
     path: str = ""                    # clip file
     label: str = ""                   # what it shows (for the thumbnail pick)
     pid: str = ""                     # "v123" / "p456" Pixabay id
@@ -57,6 +57,34 @@ class Media:
 def _n(s: str) -> str:
     s = unicodedata.normalize("NFKD", str(s or "")).encode("ascii", "ignore").decode().lower()
     return re.sub(r"[^a-z0-9 ]", " ", s)
+
+
+# OWNER RULE (The Cleaning Boss): footage must be about cleaning work, homes, offices or running a small business.
+# A Pixabay result is never even shown to Gemini unless its tags pass BOTH lists below.
+TOPIC_WORDS = ["clean", "cleaning", "cleaner", "housekeeping", "housekeeper", "housework", "maid", "janitor", "mop",
+               "mopping", "vacuum", "broom", "sweep", "dust", "duster", "wipe", "wiping", "wash", "washing", "scrub",
+               "sponge", "spray", "detergent", "disinfect", "sanitize", "glove", "bucket", "laundry", "towel",
+               "kitchen", "bathroom", "toilet", "sink", "shower", "bedroom", "living room", "interior", "apartment",
+               "home", "house", "room", "office", "window", "floor", "carpet", "sofa", "furniture", "airbnb", "hotel",
+               "business", "entrepreneur", "small business", "money", "cash", "dollar", "payment", "credit card",
+               "invoice", "calendar", "schedule", "planner", "phone", "smartphone", "laptop", "computer", "team",
+               "teamwork", "employee", "worker", "work", "handshake", "customer", "client", "service", "uniform",
+               "van", "car", "door", "keys", "smile", "meeting", "coffee", "desk"]
+BLOCK_WORDS = ["cow", "cows", "cattle", "bull", "goat", "sheep", "pig", "chicken", "horse", "donkey", "farm", "farmer",
+               "animal", "animals", "wildlife", "dog", "cat", "bird", "insect", "fish", "garbage", "trash", "rubbish",
+               "dump", "landfill", "waste", "pollution", "slum", "poverty", "poor", "refugee", "war", "ruins",
+               "destroyed", "disaster", "flood", "fire", "protest", "military", "weapon", "blood", "hospital",
+               "beach", "desert", "mountain", "forest", "jungle", "safari", "village", "tribe", "temple", "church",
+               "ocean", "underwater", "space", "planet", "abstract", "fantasy", "cartoon", "illustration", "3d",
+               "halloween", "christmas", "nude", "bikini", "lingerie"]
+
+
+def topic_ok(tags: str) -> bool:
+    """True only if the tags look like cleaning / home / small-business footage and nothing off-topic."""
+    t = " " + " ".join(_n(tags).split()) + " "
+    if any(f" {w} " in t for w in BLOCK_WORDS):
+        return False
+    return any((f" {w} " in t) or (len(w) > 4 and w in t) for w in TOPIC_WORDS)
 
 
 def place_words(place: str) -> list[str]:
@@ -98,7 +126,7 @@ def _api(url: str, params: dict) -> list[dict]:
                 time.sleep(30)
                 continue
             if r.status_code in (400, 401, 403) and "key" in r.text.lower():
-                print(f"[footage] Pixabay refused the key ({r.status_code}) - using Flux and drawings")
+                print(f"[footage] Pixabay refused the key ({r.status_code}) - using cards")
                 _off[0] = True
                 break
             r.raise_for_status()
@@ -147,7 +175,7 @@ def find_clip(queries: list[str], words: list[str], used: set, min_seconds: floa
         hits = _api(API_VIDEO, {"q": q[:95], "video_type": "film", "order": "popular"})
         for h in hits:
             pid = f"v{h.get('id')}"
-            if pid in used or not _matches(h.get("tags", ""), words):
+            if pid in used or not _matches(h.get("tags", ""), words) or not topic_ok(h.get("tags", "")):
                 continue
             if float(h.get("duration") or 0) < min_seconds:
                 continue
@@ -174,7 +202,7 @@ def find_photo(queries: list[str], words: list[str], used: set, min_width: int =
                                 "min_width": min_width, "order": "popular"})
         for h in hits:
             pid = f"p{h.get('id')}"
-            if pid in used or not _matches(h.get("tags", ""), words):
+            if pid in used or not _matches(h.get("tags", ""), words) or not topic_ok(h.get("tags", "")):
                 continue
             url = h.get("largeImageURL") or h.get("webformatURL")
             path = _download(url, f"{pid}.jpg") if url else None
@@ -204,8 +232,19 @@ def _queries(scene: dict) -> list[str]:
     return [q for q in dict.fromkeys(" ".join(_n(q).split()) for q in qs) if q]
 
 
+def mentions_bookinggecko(scene: dict) -> bool:
+    t = " ".join(str(scene.get(k) or "") for k in ("narration", "caption")).lower()
+    return "bookinggecko" in t or "booking gecko" in t
+
+
 def for_scene(scene: dict, used: set, seed: int = 0, pixabay: bool = True) -> Media:
     """The best available picture for one scene. Never returns None, never raises."""
+    if mentions_bookinggecko(scene):                      # OWNER RULE: BookingGecko on screen = its real logo
+        try:
+            COUNTS["logo"] = COUNTS.get("logo", 0) + 1
+            return Media("logo", drawn.bookinggecko_card(seed), label="BookingGecko logo")
+        except Exception as e:
+            print(f"[footage] logo card failed ({str(e)[:80]})")
     visual = str(scene.get("visual") or "footage").lower()
     place = scene.get("place", "")
     try:
@@ -224,22 +263,24 @@ def for_scene(scene: dict, used: set, seed: int = 0, pixabay: bool = True) -> Me
             m = find_clip(qs, words, used) or find_photo(qs, words, used)
             if m and _strict_tags_ok(" ".join(m.tags), scene, words):
                 return m
-        img = aiart.generate(scene.get("image") or scene.get("caption", ""), seed=seed)
-        if img is not None:
-            COUNTS["flux"] += 1
-            return Media("flux", img, label=f"AI picture: {scene.get('image', '')[:160]}")
         m = drawn.map_picture(place)
         if m is not None:
             COUNTS["map"] += 1
             return Media("map", m, label=f"map of {place}")
     except Exception as e:
         print(f"[footage] scene picture error ({str(e)[:150]}) - using a drawing")
+    try:                                                  # an illustration drawn by code that matches the words
+        img, kind = drawn.illustration(" ".join([scene.get("narration", ""), scene.get("caption", "")]), seed)
+        COUNTS["drawn"] += 1
+        return Media("drawn", img, label=f"illustration:{kind}")
+    except Exception as e:
+        print(f"[footage] illustration failed ({str(e)[:80]}) - brand card")
     COUNTS["drawn"] += 1
-    return Media("drawn", drawn.plain_picture(place.split(",")[0] if place else "", seed), label="globe drawing")
+    return Media("drawn", drawn.plain_picture("", seed), label="brand card")
 
 
 def summary() -> str:
-    names = {"rejected": "unrelated clips/photos rejected"}
+    names = {"rejected": "unrelated clips/photos rejected", "logo": "BookingGecko logo"}
     return ", ".join(f"{v} {names.get(k, k)}" for k, v in COUNTS.items() if v) or "none"
 
 
@@ -253,8 +294,15 @@ def _subject_words(scene: dict, words: list[str]) -> list[str]:
     return [w for w in dict.fromkeys(_n(raw).split()) if len(w) > 3 and w not in _STOP and w not in place]
 
 
+CORE_WORDS = ["clean", "cleaning", "cleaner", "housekeeping", "housework", "maid", "janitor", "mop", "vacuum",
+              "broom", "dust", "wipe", "scrub", "sponge", "disinfect", "laundry"]
+
+
 def _strict_tags_ok(tags: str, scene: dict, words: list[str]) -> bool:
-    """Backup rule when Gemini can't look: right place AND at least one subject word in the tags."""
+    """Backup rule when Gemini can't look: on-topic tags with a real CLEANING word, right place, and a subject word."""
+    t0 = " " + " ".join(_n(tags).split()) + " "
+    if not topic_ok(tags) or not any(w in t0 for w in CORE_WORDS):
+        return False
     if not _matches(tags, words):
         return False
     subj = _subject_words(scene, words)
@@ -278,7 +326,8 @@ def _candidates(scene: dict, used: set, per_kind: int = 2) -> list[dict]:
                                         "min_width": 1600, "order": "popular"})
             for h in hits:
                 pid = f"{'v' if kind == 'clip' else 'p'}{h.get('id')}"
-                if pid in used or any(c["pid"] == pid for c in out) or not _matches(h.get("tags", ""), words):
+                if pid in used or any(c["pid"] == pid for c in out) or not _matches(h.get("tags", ""), words) \
+                        or not topic_ok(h.get("tags", "")):
                     continue
                 if kind == "clip":
                     vids = h.get("videos") or {}
@@ -312,18 +361,18 @@ def _preview_bytes(url: str) -> bytes | None:
         return None
 
 
-LOOK_PROMPT = """You check stock footage for a video for cleaning business owners. For each SCENE below you get the narrator's words,
-the place, and candidate pictures (previews of video clips or photos). Accept a candidate if a viewer would find it
-fits what is being said at that moment:
-- it shows the subject the narrator talks about (a market for markets, a skyline for the city, food for food,
-  older people / a calm life for retirement, a beach for beaches, the sea and boats for sea people...), OR it is a
-  good general shot of that place or region (its coast, streets, villages, landscape, everyday life there) and
-  nothing in it contradicts the words,
-- it is (or looks like) the right place - never a different country, city or famous landmark,
-- REJECT anything unrelated or off-putting: random animals (cows, dogs...) unless animals are the subject, trash,
-  dumps, slums or dirty scenes unless the narrator talks about exactly that, an unrelated street or room, text,
-  flags of another country, logos, close-ups that show nothing, blurry or dark pictures.
-If NO candidate clearly fits, answer an empty list - the scene then gets a picture made just for it.
+LOOK_PROMPT = """You check stock footage for a professional YouTube channel for cleaning BUSINESS owners. For each
+SCENE you get the narrator's words and candidate pictures (previews of video clips or photos). Accept a candidate
+ONLY if a viewer would clearly see it fits what is being said:
+- cleaning work (someone cleaning a kitchen, bathroom, floor, windows, an office; cleaning supplies; a cleaning
+  team), bright clean homes and rooms, offices, or small-business moments that match the words (a phone with a
+  booking, a calendar, payment, a handshake at the door, a team meeting, a business owner at a laptop),
+- modern, well lit, professional-looking - something a cleaning business owner would be proud to show.
+REJECT anything else, ALWAYS: animals of any kind (cows, goats, dogs...), farms, trash, dumps, slums, poverty,
+dirty streets, ruins, disasters, nature or travel shots (beaches, mountains, villages), religious places,
+weapons, sexual or revealing content, cartoons, blurry or dark shots, text or logos, and anything that has nothing
+to do with cleaning, homes, offices or running a business. If NO candidate clearly fits, answer an empty list -
+the scene then gets a clean brand card instead. Never pick "the least bad" one.
 Rank the acceptable ones best first.
 
 {scenes}
@@ -390,6 +439,7 @@ def _pairs(scenes: list[dict]) -> dict[int, int]:
     while i < len(scenes) - 1:
         a, b = scenes[i], scenes[i + 1]
         if (str(a.get("visual") or "footage") == "footage" == str(b.get("visual") or "footage")
+                and not mentions_bookinggecko(a) and not mentions_bookinggecko(b)
                 and str(a.get("place") or "").lower() == str(b.get("place") or "").lower()):
             follow[i + 1] = i
             i += 2
@@ -405,7 +455,7 @@ def for_scenes(scenes: list[dict], used: set, seed0: int = 0, batch_size: int = 
     todo = []
     for i, sc in enumerate(scenes):
         visual = str(sc.get("visual") or "footage").lower()
-        if visual in ("card", "map"):
+        if visual in ("card", "map") or mentions_bookinggecko(sc):
             out[i] = for_scene(sc, used, seed=seed0 + i, pixabay=False)
         elif i not in follow:
             todo.append(i)
@@ -448,24 +498,27 @@ def for_scenes(scenes: list[dict], used: set, seed0: int = 0, batch_size: int = 
     for j, lead in follow.items():                        # the 2nd scene of each pair: same picture, new camera move
         m = out[lead]
         out[j] = Media(m.kind, m.image, m.path, m.label, m.pid, m.tags, offset=m.offset + 7.0)
-    for i in range(1, len(out)):                          # never the same map twice in a row
-        if out[i].kind == "map" and out[i - 1].kind == "map" and out[i].label == out[i - 1].label:
-            place = scenes[i].get("place", "")
-            out[i] = Media("drawn", drawn.plain_picture(place.split(",")[0] if place else "", seed0 + i), label="globe drawing")
+    for i in range(1, len(out)):                          # never the same drawing twice in a row
+        if out[i].kind in ("map", "drawn") and out[i].kind == out[i - 1].kind and out[i].label == out[i - 1].label \
+                and out[i].pid == "" and i not in follow:
+            prev = out[i - 1].label.split(":")[-1]
+            img, kind = drawn.illustration(scenes[i].get("narration", ""), seed0 + i, avoid=prev)
+            out[i] = Media("drawn", img, label=f"illustration:{kind}")
     return out
 
 
 def check_one(image: Image.Image, what: str) -> bool:
-    """Does this picture fit `what`? Used for the thumbnail photo. True if Gemini can't look (photo already
-    passed the strict tag rule in that case)."""
+    """Does this picture fit `what`? Used for the thumbnail photo. If Gemini can't look, the photo is NOT used
+    (OWNER RULE: no unrelated pictures - the bot uses a picture from the video instead)."""
     from .gemini import look
     buf = io.BytesIO()
     im = image.copy()
     im.thumbnail((512, 512))
     im.convert("RGB").save(buf, "JPEG", quality=80)
-    out = look("Is this picture a good, clearly related thumbnail photo for: " + what + "? It must show that place or "
-               "subject, look attractive, and contain nothing unrelated or off-putting (random animals, trash, dumps, "
-               'another country). Return JSON: {"fits": true/false}', [buf.getvalue()])
+    out = look("Is this picture a good, clearly related thumbnail photo for this video for cleaning business owners: "
+               + what + "? It must show cleaning work, a bright clean home or office, or a cleaning business owner, look "
+               "professional and attractive, and contain nothing unrelated or off-putting (animals, trash, dumps, nature, "
+               'travel, text). Return JSON: {"fits": true/false}', [buf.getvalue()])
     if not isinstance(out, dict):
-        return True
+        return False
     return bool(out.get("fits"))

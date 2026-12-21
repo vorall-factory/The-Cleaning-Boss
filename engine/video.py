@@ -1,7 +1,7 @@
 """Builds the finished files: the 16:9 video (with chapter times), the vertical Short and the thumbnail.
 
 Every scene gets its own picture from footage.for_scene(): a real Pixabay clip or photo of the place first,
-then a Flux picture, then a map or drawing made by code - so a video is never stopped for a missing picture.
+then an illustration or card drawn by code - so a video is never stopped for a missing picture.
 """
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ import zlib
 
 import numpy as np
 
-from . import aiart, drawn, footage, photo, voices
+from . import drawn, footage, photo, voices
 
 SR = voices.SR
 GAP = 0.35          # pause between scenes (s)
@@ -52,8 +52,8 @@ USED: set = set()                 # Pixabay ids used by this channel (filled fro
 def _media(scenes: list[dict], seed0: int, used: set, keep: bool) -> list:
     out = footage.for_scenes(scenes, used, seed0)        # relevance guardrail inside (Gemini looks first)
     if keep:
-        MEDIA.extend(m for m in out if m.kind in ("clip", "photo", "flux") and not m.offset)
-    print(f"[footage] pictures: {footage.summary()} (Flux {aiart.stats()})")
+        MEDIA.extend(m for m in out if m.kind in ("clip", "photo") and not m.offset)
+    print(f"[footage] pictures: {footage.summary()}")
     return out
 
 
@@ -135,7 +135,7 @@ def build_main(script: dict, cfg: dict, wav: str, mp4: str, seconds: float | Non
     for k, sec in enumerate(script["sections"]):
         if starts[k] < len(plan):
             chapters.append((0.0 if k == 0 else plan[starts[k]][0], sec["heading"]))
-    return {"duration": total, "chapters": chapters, "aiart": aiart.stats(), "footage": footage.summary()}
+    return {"duration": total, "chapters": chapters, "footage": footage.summary()}
 
 
 def build_short(script: dict, cfg: dict, wav: str, mp4: str) -> float:
@@ -199,27 +199,23 @@ def _pick_for_thumbnail(script: dict):
 
 def thumbnail(script: dict, jpg: str):
     """OWNER RULE: the thumbnail is always a real, eye-catching picture, and never one used before:
-    1) a big Pixabay photo of the place (not used by this channel before);
-    2) a Flux picture made for the thumbnail;
-    3) the most eye-catching picture from the video itself;
-    4) a map of the place (or the globe drawing)."""
+    1) a big Pixabay photo (checked by Gemini: it must clearly fit the video, never off-topic);
+    2) the most eye-catching picture from the video itself (already checked);
+    3) the brand card."""
     th = script["thumbnail"]
     place = th.get("place") or script.get("place", "")
     words = footage.place_words(place)
     qs = [q for q in (th.get("search"), place.split(",")[0] if place else "") if q]
     m = footage.find_photo(qs, words, USED, min_width=1920) if qs else None
-    what = f"{script.get('title', '')} ({place or 'travel'})"
+    what = str(script.get('title', ''))
     if m and not footage.check_one(m.image, what):        # relevance guardrail for the thumbnail too
         print("[thumbnail] Pixabay photo did not fit the video - skipped")
         m = None
     img = m.image if m else None
     if img is None:
-        seed = 4242 + zlib.crc32(str(script.get("title", "")).encode()) % 100000
-        img = aiart.generate(th.get("image") or th["text"], seed=seed)
-    if img is None:
         img = _pick_for_thumbnail(script)
     if img is None:
-        img = drawn.map_picture(place) or drawn.plain_picture(place.split(",")[0] if place else "")
+        img = drawn.plain_picture("", zlib.crc32(str(script.get("title", "")).encode()) % 100)
     photo.thumbnail(img, th["text"], th["underline"], jpg)
 
 

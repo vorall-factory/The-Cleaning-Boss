@@ -134,7 +134,7 @@ def check(cfg: dict, model: str) -> int:
             print(f"[check] FAIL  {name}: {str(e)[:300]}")
 
     for env in ("GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "DRIVE_REFRESH_TOKEN", YT_SECRET, "GEMINI_API_KEY",
-                "PIXABAY_API_KEY", "CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN"):
+                "PIXABAY_API_KEY"):
         v = os.environ.get(env, "").strip()
         print(f"[check] secret {env}: {'set, length ' + str(len(v)) if v else 'MISSING'}")
 
@@ -181,28 +181,17 @@ def check(cfg: dict, model: str) -> int:
         d.write_json(folder, "state.json", state)
         return f"playlist named after the channel ready" + (f" (older ones still there: {leftover})" if leftover else "")
 
-    def cloudflare():
-        from . import aiart
-        if not (os.environ.get("CLOUDFLARE_ACCOUNT_ID") and os.environ.get("CLOUDFLARE_API_TOKEN")):
-            return "not set up (optional) - scenes without Pixabay footage use cards and drawings"
-        img = aiart.generate("a professional cleaner wiping a bright modern kitchen counter, test picture", seed=1)
-        if img is None:
-            raise RuntimeError("no picture from Cloudflare (check CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN) - "
-                               "scenes without Pixabay footage would use maps and drawings instead")
-        return f"Flux backup pictures working ({img.width}x{img.height}, model {aiart.MODEL})"
-
     def pixabay():
         used = set()
         clip = footage.find_clip(["cleaning kitchen"], [], used)
         pic = footage.find_photo(["house cleaning"], [], used)
         if not clip and not pic:
-            raise RuntimeError("no Pixabay results (check PIXABAY_API_KEY) - videos would use Flux and drawings")
+            raise RuntimeError("no Pixabay results (check PIXABAY_API_KEY) - videos would use drawings and cards")
         return f"Pixabay working (cleaning: {'video clip' if clip else 'no clip'}, {'photo' if pic else 'no photo'})"
 
     step("Channel playlist", playlist)
     step("Gemini", gemini)
     step("Pixabay footage", pixabay)
-    step("Cloudflare Flux backup pictures", cloudflare)
     ok = all(r[0] for r in results)
 
     def email():
@@ -346,8 +335,7 @@ def run(args) -> int:
         report = [f"<p>✅ <b>{title}</b> scheduled for {slot.astimezone(tz):%A %b %d, %I:%M %p} "
                   f"({built['duration'] / 60:.1f} min) — <a href='https://studio.youtube.com/video/{vid}/edit'>review in Studio</a></p>",
                   f"<p>Topic: {topic.get('topic', '')} [{topic.get('pillar', '')}]<br>"
-                  f"Pictures: {built.get('footage', '')} (Flux backup: {built.get('aiart', {}).get('asked', 0)} asked, "
-                  f"{built.get('aiart', {}).get('failed', 0)} failed)</p>"]
+                  f"Pictures: {built.get('footage', '')}</p>"]
         try:
             yt.set_thumbnail(vid, jpg)
         except Exception as e:

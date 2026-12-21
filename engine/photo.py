@@ -4,7 +4,7 @@ Full-bleed footage (a real clip, or a picture with a slow camera move), a dark f
 a white serif caption with the key words underlined in warm gold, and a small globe seal.
 
 Safety layers so a broken picture is never posted:
-  1. Every scene ALWAYS has a background: the AI picture, or aiart.fallback() if Cloudflare failed.
+  1. Every scene ALWAYS has a background: the Pixabay clip or photo, or a picture drawn by code.
   2. check_frame(): real frames are inspected (picture not blank, caption visible); a failure stops the run
      before anything is uploaded.
 
