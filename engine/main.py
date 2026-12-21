@@ -245,7 +245,9 @@ def run(args) -> int:
 
     taken = {h["slot_day"] for h in history}
     slot = now + dt.timedelta(minutes=20) if args.publish_now else next_slot(cfg, taken, now)
-    if not args.publish_now and not args.dry_run and slot - now > dt.timedelta(hours=20):
+    # WORK 2 DAYS AHEAD: videos are uploaded scheduled up to 2 days before their 5 AM slot, so one bad night never
+    # means a missed day - the next video is already waiting on YouTube.
+    if not args.publish_now and not args.dry_run and slot - now > dt.timedelta(hours=44):
         print(f"[engine] next slot is {slot.astimezone(tz):%a %b %d} - too early to make it, nothing to do")
         return 0
     day = slot.astimezone(tz).date().isoformat()
