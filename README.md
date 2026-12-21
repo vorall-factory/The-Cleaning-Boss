@@ -17,7 +17,7 @@ clients, hiring and running a team, growing. Made by the team behind Eclat NYC a
 2. **Script** - an experienced owner talking to you: step-by-step, honest number ranges, scripts to copy, easy words.
 3. **Pictures** - Pixabay clips and photos of real cleaning work (Gemini checks each one fits the narration), then
    Flux (optional, if Cloudflare keys are added), then price / checklist cards drawn by code. Never stops.
-4. **Voice** - am_echo main; am_liam or af_heart when better suited.
+4. **Voice** - am_liam main; am_echo or af_heart when better suited.
 
 ## Secrets (Settings -> Secrets and variables -> Actions)
 GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET (DFZ-Supercharged), DRIVE_REFRESH_TOKEN, YT_REFRESH_TOKEN (The Cleaning Boss

@@ -32,7 +32,7 @@ def _timeline(scenes: list[dict], cfg: dict, gaps: list[float]):
     """Voice every scene; returns per-scene (start, duration) and the full audio track."""
     parts, plan, t = [], [], 0.0
     for i, s in enumerate(scenes):
-        a = voices.speak(s["narration"], cfg.get("voice", "am_echo"), cfg.get("voice_speed", 1.0))
+        a = voices.speak(s["narration"], cfg.get("voice", "am_liam"), cfg.get("voice_speed", 1.0))
         lead = 0.25
         dur = lead + len(a) / SR + gaps[i]
         plan.append((t, dur))
