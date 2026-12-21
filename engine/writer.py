@@ -76,11 +76,11 @@ ALSO WRITE
 - youtube.hashtags: 3-5 hashtags (e.g. #cleaningbusiness #housecleaning #smallbusiness), strictly about this video.
 - youtube.tags: 15-25 search phrases owners type for this exact topic (e.g. "how to price house cleaning").
 
-- voice: the narrator for THIS video, one of: {voices}. Use the main voice (am_liam) unless another clearly
+- voice: the narrator for THIS video, one of: {voices}. Use the main voice (am_echo) unless another clearly
   suits this video better.
 
 Return JSON:
-{{"title": "...", "voice": "am_liam", "place": "", "sections": [{{"heading": "...", "scenes": [{{"narration": "...", "caption": "...",
+{{"title": "...", "voice": "am_echo", "place": "", "sections": [{{"heading": "...", "scenes": [{{"narration": "...", "caption": "...",
    "underline": "...", "place": "", "search": "...", "backup": "...", "image": "...", "visual": "footage",
    "layout": "full"}}]}}],
   "thumbnail": {{"text": "...", "underline": "...", "place": "", "search": "...", "image": "..."}},
@@ -212,7 +212,7 @@ def write(topic: dict, cfg: dict, model: str, plan: dict | None = None) -> dict:
     ex = "; ".join(f'"{e["title"]}" ({e["views"]:,} views)' for e in topic.get("popular_examples", [])) or "n/a"
     bgf = " ".join(str((cfg.get("bookinggecko") or {}).get("facts", "")).split())
     bg_rule = (BG_DEDICATED if topic.get("promo") else BG_NATURAL).format(facts=bgf)
-    prompt = PROMPT.format(bg_rule=bg_rule, voices="; ".join(f"{k} = {v}" for k, v in (cfg.get("voices") or {cfg.get("voice", "am_liam"): "main"}).items()),
+    prompt = PROMPT.format(bg_rule=bg_rule, voices="; ".join(f"{k} = {v}" for k, v in (cfg.get("voices") or {cfg.get("voice", "am_echo"): "main"}).items()),
                            
                            plain_rule=plain.RULE, channel=cfg["channel"]["name"], topic=topic["topic"],
                            angle=topic.get("angle", ""), question=topic.get("audience_question", ""), examples=ex,

@@ -78,11 +78,9 @@ schedule:   # OWNER RULE: new video EVERY DAY, 7 days a week, 5:00 AM New York -
   short_delay_hours: 2
   min_review_hours: 0.5
 
-voice: "am_liam"                 # OWNER RULE (The Cleaning Boss): am_liam is the main narrator
-voices:                          # OWNER RULE: the bot may pick one of the others when it clearly suits the video better
-  am_liam: "main narrator - warm, casual American male, like an experienced owner talking to you; use for most videos"
-  am_echo: "clear American male with a different energy - use when the video is better suited to it"
-  af_heart: "warm American female - use when a woman's voice is better for the story or the audience"
+voice: "am_echo"                 # OWNER RULE (The Cleaning Boss, Dec 21 2026): am_echo ONLY - no switching (was am_liam)
+voices:
+  am_echo: "the only narrator - clear, warm American male"
 voice_speed: 1.0
 # OWNER RULE - ADS & MID-ROLLS: the bot does NOT handle monetization, ads or mid-roll ads, and never tries to.
 gemini_model: "gemini-flash-latest"
