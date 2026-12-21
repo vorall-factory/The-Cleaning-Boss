@@ -1,0 +1,73 @@
+name: The Cleaning Boss daily video
+
+on:
+  schedule:
+    - cron: "17 2 * * *"      # 9:17 PM New York (winter): makes tomorrow's 5 AM video, every day
+    - cron: "23 5 * * *"      # 12:23 AM: retry if the first run failed (does nothing if already made)
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "test = render a preview (no upload) · publish_now = upload and go public in ~20 min · normal = next 5 AM slot · check = test logins · remake = delete the bot's next scheduled video and make it again"
+        type: choice
+        options: [test, normal, publish_now, check, remake]
+        default: test
+      seconds:
+        description: "Test only: render just the first N seconds of the main video (empty = whole video)"
+        default: "90"
+      rewrite:
+        description: "Ignore the saved draft and write today's video again"
+        type: boolean
+        default: false
+
+concurrency:
+  group: video
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+      GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+      DRIVE_REFRESH_TOKEN: ${{ secrets.DRIVE_REFRESH_TOKEN }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      AIART_BUDGET: ${{ inputs.mode == 'test' && '0' || '40' }}   # Flux backup pictures per run (0 in practice runs)
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/cache@v5
+        with:
+          path: ~/.cache/huggingface
+          key: kokoro-82m-v1
+      - name: Install
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng ffmpeg libcairo2 fonts-liberation fontconfig > /dev/null
+          pip install -q "torch<2.10" --index-url https://download.pytorch.org/whl/cpu
+          pip install -q -r requirements.txt
+          pip uninstall -y -q spacy-curated-transformers curated-transformers curated-tokenizers || true
+      - name: Make the video
+        run: |
+          MODE="${{ inputs.mode }}"
+          [ -z "$MODE" ] && MODE=normal
+          ARGS=""
+          [ "$MODE" = "test" ] && ARGS="--dry-run"
+          [ "$MODE" = "test" ] && [ -n "${{ inputs.seconds }}" ] && ARGS="$ARGS --seconds ${{ inputs.seconds }}"
+          [ "$MODE" = "publish_now" ] && ARGS="--publish-now"
+          [ "$MODE" = "check" ] && ARGS="--check"
+          [ "$MODE" = "remake" ] && ARGS="--remake"
+          [ "${{ inputs.rewrite }}" = "true" ] && ARGS="$ARGS --rewrite"
+          python -m engine.main $ARGS
+      - uses: actions/upload-artifact@v6
+        if: ${{ inputs.mode == 'test' }}
+        with:
+          name: preview
+          path: out/

@@ -1,0 +1,32 @@
+name: Safety watchdog
+
+on:
+  schedule:                  # four checks a night, so any crash is repaired within hours
+    - cron: "7 3 * * *"      # 10:07 PM New York (after the 9:17 PM video run)
+    - cron: "57 5 * * *"     # 12:57 AM (after the 12:23 AM retry)
+    - cron: "7 7 * * *"      # 2:07 AM
+    - cron: "37 8 * * *"     # 3:37 AM - last chance before 5 AM
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -q pyyaml requests google-api-python-client google-auth
+      - name: Check every channel
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          DRIVE_REFRESH_TOKEN: ${{ secrets.DRIVE_REFRESH_TOKEN }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python -m engine.watchdog

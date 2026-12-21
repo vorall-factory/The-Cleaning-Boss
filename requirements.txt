@@ -1,0 +1,9 @@
+numpy
+Pillow
+PyYAML
+requests
+opencv-python-headless
+kokoro>=0.9
+google-api-python-client
+google-auth
+cairocffi
