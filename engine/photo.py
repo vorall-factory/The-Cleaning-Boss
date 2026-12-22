@@ -27,10 +27,19 @@ F_SAFE = os.path.join(ROOT, "assets", "fonts", "LiberationSerif-Bold.ttf")
 WHITE = (245, 240, 230)
 GOLD = (242, 184, 64)
 
+# OWNER RULE (Dec 22 2026): crystal clear even on a 55-inch TV - the main video is 1440p. The 16:9 layouts are
+# written in 1920x1080 design units and scaled by UP; the camera move only ever shrinks the picture (see _cover).
+UP = 2560 / 1920
+
+
+def _up(v):
+    return tuple(int(round(x * UP)) for x in v)
+
+
 # layout -> canvas size, caption box (x, y, w, h), max font size, font
 LAYOUTS = {
-    "full":     ((1920, 1080), (180, 770, 1560, 250), 92, F_CAPTION),
-    "center":   ((1920, 1080), (240, 230, 1440, 620), 124, F_TITLE),
+    "full":     (_up((1920, 1080)), _up((180, 770, 1560, 250)), round(92 * UP), F_CAPTION),
+    "center":   (_up((1920, 1080)), _up((240, 230, 1440, 620)), round(124 * UP), F_TITLE),
     "vertical": ((1080, 1920), (70, 1180, 940, 520), 104, F_CAPTION),
     "thumb":    ((1280, 720), (50, 70, 660, 580), 150, F_TITLE),
 }
@@ -81,7 +90,11 @@ def _cover(img: Image.Image, w: int, h: int, extra: float = 1.14) -> np.ndarray:
     im = img.resize((max(W, int(img.width * s + 0.5)), max(H, int(img.height * s + 0.5))), Image.LANCZOS)
     x0, y0 = (im.width - W) // 2, max(0, int((im.height - H) * 0.35))
     im = im.crop((x0, y0, x0 + W, y0 + H))
-    return np.ascontiguousarray(np.asarray(im)[..., ::-1])
+    out = np.ascontiguousarray(np.asarray(im)[..., ::-1])
+    if s > 1.2:                       # enlarged picture: a gentle unsharp mask brings back edge crispness
+        soft = cv2.GaussianBlur(out, (0, 0), 0.8 * s)
+        out = cv2.addWeighted(out, 1.45, soft, -0.45, 0)
+    return out
 
 
 @lru_cache(maxsize=96)
@@ -131,10 +144,10 @@ def overlay(text: str, underline: str, layout: str):
                 d.line([(run[0], uy), (run[1], uy)], fill=GOLD + (255,), width=max(4, int(size * 0.07)))
             y += lh
     if layout != "thumb":                                            # small globe seal, top left
-        s = 1.0 if layout != "vertical" else 1.3
+        s = 1.3 if layout == "vertical" else cw / 1920
         r = int(30 * s)
         cx, cy = int(70 * s), int(70 * s)
-        d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=GOLD + (200,), width=3)
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=GOLD + (200,), width=max(3, round(3 * s)))
         d.ellipse([cx - r * 0.45, cy - r, cx + r * 0.45, cy + r], outline=GOLD + (170,), width=2)   # globe lines
         d.line([(cx - r, cy), (cx + r, cy)], fill=GOLD + (170,), width=2)
     arr = np.asarray(img, np.float32)
@@ -217,10 +230,10 @@ class ClipCard(PhotoCard):
         except Exception:
             self.offset = 0.0
         if self.layout == "vertical":
-            vf = (f"split[a][b];[a]scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},boxblur=24:2,"
-                  f"eq=brightness=-0.08[bg];[b]scale={w}:-2[fg];[bg][fg]overlay=0:(H-h)/2-{int(h * 0.12)},fps={self.fps}")
+            vf = (f"split[a][b];[a]scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h},boxblur=24:2,"
+                  f"eq=brightness=-0.08[bg];[b]scale={w}:-2:flags=lanczos[fg];[bg][fg]overlay=0:(H-h)/2-{int(h * 0.12)},fps={self.fps}")
         else:
-            vf = f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},fps={self.fps}"
+            vf = f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h},fps={self.fps}"
         cmd = ["ffmpeg", "-loglevel", "error", "-stream_loop", "-1", "-ss", f"{self.offset:.2f}", "-i", self.path,
                "-t", f"{self.duration + 1:.2f}",
                "-vf", vf, "-an", "-f", "rawvideo", "-pix_fmt", "bgr24", "-"]

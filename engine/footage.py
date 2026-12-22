@@ -170,6 +170,13 @@ def _clip_preview(path: str, at: float = 1.0) -> Image.Image | None:
         return None
 
 
+def _sharpest(vids: dict) -> dict | None:
+    """Owner rule (crystal clear on a big TV): the 4K file when the clip has one, else the full-HD one; never under 1280."""
+    ok = [v for v in (vids.get(k) for k in ("large", "medium", "small")) if (v or {}).get("url")
+          and int(v.get("width") or 0) >= 1280]
+    return max(ok, key=lambda v: int(v.get("width") or 0)) if ok else None
+
+
 def find_clip(queries: list[str], words: list[str], used: set, min_seconds: float = 4.0) -> Media | None:
     for q in queries:
         hits = _api(API_VIDEO, {"q": q[:95], "video_type": "film", "order": "popular"})
@@ -180,8 +187,7 @@ def find_clip(queries: list[str], words: list[str], used: set, min_seconds: floa
             if float(h.get("duration") or 0) < min_seconds:
                 continue
             vids = h.get("videos") or {}
-            pick = next((vids[k] for k in ("medium", "large", "small") if (vids.get(k) or {}).get("url")
-                         and int(vids[k].get("width") or 0) >= 1280), None)
+            pick = _sharpest(vids)
             if not pick:
                 continue
             path = _download(pick["url"], f"{pid}.mp4")
@@ -204,7 +210,7 @@ def find_photo(queries: list[str], words: list[str], used: set, min_width: int =
             pid = f"p{h.get('id')}"
             if pid in used or not _matches(h.get("tags", ""), words) or not topic_ok(h.get("tags", "")):
                 continue
-            url = h.get("largeImageURL") or h.get("webformatURL")
+            url = h.get("imageURL") or h.get("fullHDURL") or h.get("largeImageURL") or h.get("webformatURL")
             path = _download(url, f"{pid}.jpg") if url else None
             if not path:
                 continue
@@ -331,15 +337,14 @@ def _candidates(scene: dict, used: set, per_kind: int = 2) -> list[dict]:
                     continue
                 if kind == "clip":
                     vids = h.get("videos") or {}
-                    pick = next((vids[k] for k in ("medium", "large", "small") if (vids.get(k) or {}).get("url")
-                                 and int(vids[k].get("width") or 0) >= 1280), None)
+                    pick = _sharpest(vids)
                     if not pick or float(h.get("duration") or 0) < 4:
                         continue
                     prev = pick.get("thumbnail") or (vids.get("tiny") or {}).get("thumbnail")
                     url = pick["url"]
                 else:
                     prev = h.get("webformatURL")
-                    url = h.get("largeImageURL") or h.get("webformatURL")
+                    url = h.get("imageURL") or h.get("fullHDURL") or h.get("largeImageURL") or h.get("webformatURL")
                 if not prev or not url:
                     continue
                 out.append({"kind": kind, "pid": pid, "url": url, "preview": prev, "tags": str(h.get("tags", ""))})

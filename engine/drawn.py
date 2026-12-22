@@ -97,9 +97,14 @@ def parse_place(place: str):
 
 
 # ------------------------------------------------------------------ drawing helpers
+DRAW_SCALE = 2560 * 1.14 / 1920      # owner rule: drawn sharp at the size the 1440p video shows them (with camera room)
+PW, PH = round(W * DRAW_SCALE), round(H * DRAW_SCALE)
+
+
 def _surface():
-    s = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
+    s = cairo.ImageSurface(cairo.FORMAT_ARGB32, PW, PH)
     ctx = cairo.Context(s)
+    ctx.scale(DRAW_SCALE, DRAW_SCALE)        # all positions stay in 1920x1080 design units
     g = cairo.LinearGradient(0, 0, 0, H)
     g.add_color_stop_rgb(0, *OCEAN_TOP)
     g.add_color_stop_rgb(1, *OCEAN_BOT)
@@ -111,7 +116,7 @@ def _surface():
 def _to_pil(s) -> Image.Image:
     s.flush()
     buf = bytes(s.get_data())
-    return Image.frombuffer("RGBA", (W, H), buf, "raw", "BGRA", 0, 1).convert("RGB")
+    return Image.frombuffer("RGBA", (PW, PH), buf, "raw", "BGRA", 0, 1).convert("RGB")
 
 
 def _wrap(lon: float, c_lon: float) -> float:
@@ -344,8 +349,9 @@ def plain_picture(text: str = "", seed: int = 0) -> Image.Image:
     """Always works: The Cleaning Boss brand card (navy, soft light, sparkles, the spray-bottle icon) - used only
     when no Pixabay footage fits the scene (never a random clip)."""
     import random
-    s = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
+    s = cairo.ImageSurface(cairo.FORMAT_ARGB32, PW, PH)
     ctx = cairo.Context(s)
+    ctx.scale(DRAW_SCALE, DRAW_SCALE)
     g = cairo.LinearGradient(0, 0, W, H)
     g.add_color_stop_rgb(0, 0.02, 0.07, 0.14)
     g.add_color_stop_rgb(0.5, 0.06, 0.15, 0.26)
@@ -499,8 +505,9 @@ def illustration(text: str, seed: int = 0, avoid: str = ""):
     reviews, growth, time, house, or the spray bottle). Returns (picture, kind). Never fails."""
     import random
     kind = illustration_kind(text, avoid)
-    s = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
+    s = cairo.ImageSurface(cairo.FORMAT_ARGB32, PW, PH)
     ctx = cairo.Context(s)
+    ctx.scale(DRAW_SCALE, DRAW_SCALE)
     g = cairo.LinearGradient(0, 0, W, H)
     g.add_color_stop_rgb(0, 0.02, 0.07, 0.14)
     g.add_color_stop_rgb(0.5, 0.06, 0.15, 0.26)
@@ -523,11 +530,12 @@ def bookinggecko_card(seed: int = 0) -> Image.Image:
     (assets/brand/bookinggecko_logo.png) on a clean light background, with a slow camera move like other scenes."""
     import random
     from PIL import ImageDraw
+    W, H, k = PW, PH, DRAW_SCALE                          # drawn at full size (owner rule: crystal clear)
     bg = Image.new("RGB", (W, H), (244, 251, 246))
     d = ImageDraw.Draw(bg)
     rnd = random.Random(seed)
     for _ in range(14):                                    # soft mint dots
-        x, y, r = rnd.uniform(0, W), rnd.uniform(0, H * 0.7), rnd.uniform(8, 26)
+        x, y, r = rnd.uniform(0, W), rnd.uniform(0, H * 0.7), rnd.uniform(8, 26) * k
         d.ellipse([x - r, y - r, x + r, y + r], fill=(214, 241, 226))
     logo = Image.open(os.path.join(ROOT, "assets", "brand", "bookinggecko_logo.png")).convert("RGBA")
     px = logo.load()                                       # the file's white background becomes transparent

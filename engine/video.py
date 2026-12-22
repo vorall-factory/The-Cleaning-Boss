@@ -77,7 +77,7 @@ def _encode(cards: list, plan: list, fps: int, size: tuple, wav: str, out: str, 
         total = min(total, limit)
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgra", "-s", f"{w}x{h}",
            "-r", str(fps), "-i", "-", "-i", wav, "-map", "0:v", "-map", "1:a",
-           "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
+           "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p",   # owner rule: max quality
            "-c:a", "aac", "-b:a", "160k", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000",
            "-movflags", "+faststart", "-t", f"{total:.3f}", out]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
@@ -131,7 +131,7 @@ def build_main(script: dict, cfg: dict, wav: str, mp4: str, seconds: float | Non
     fps = cfg.get("fps", 24)
     media = _media(scenes, zlib.crc32(script.get("title", "").encode()) % 100000, USED, keep=True)
     cards = _cards(scenes, media, plan, lambda s: s["layout"], fps, 7)
-    total = _encode(cards, plan, cfg.get("fps", 24), (1920, 1080), wav, mp4, seconds)
+    total = _encode(cards, plan, cfg.get("fps", 24), photo.LAYOUTS["full"][0], wav, mp4, seconds)   # 1440p
     for k, sec in enumerate(script["sections"]):
         if starts[k] < len(plan):
             chapters.append((0.0 if k == 0 else plan[starts[k]][0], sec["heading"]))
