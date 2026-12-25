@@ -4,18 +4,31 @@ import subprocess
 from engine import long
 
 
-def test_eight_to_ten_minutes_of_different_stories():
-    shorts = [{"key": f"k{i}", "title": f"Story {i}", "story": str(i // 2), "seconds": (95, 170)[i % 2], "views": 100 - i} for i in range(20)]
-    picked = long.choose(shorts)
+def test_different_stories_first_then_their_other_parts():
+    shorts = [{"key": f"k{i:02d}", "title": f"Story {i}", "story": str(i // 2), "seconds": (95, 170)[i % 2], "views": 100 - i} for i in range(40)]
+    picked = long.choose(shorts, 600)
     assert 480 <= sum(s["seconds"] for s in picked) <= 600
     assert len({s["story"] for s in picked}) == len(picked) == len({s["title"] for s in picked})
     assert picked[0]["title"] == "Story 0", "the most watched one comes first"
     assert long.choose(shorts[:3]) == [], "not enough yet: it waits"
+    lots = long.choose(shorts, 3600)
+    assert 3000 < sum(s["seconds"] for s in lots) <= 3600 and [s["key"] for s in lots[:2]] == ["k00", "k01"], "the parts of a story stay together"
 
 
 def test_title_and_chapters():
-    t = long.words([{"title": "Lost Boats ⛵"}, {"title": "The Moon Moth 🌙 #shorts"}], [0, 95.4])
-    assert "Lost Boats" in t["title"] and "0:00 Lost Boats ⛵\n1:35 The Moon Moth 🌙" in t["description"] and len(t["title"]) <= 100
+    t = long.words([{"title": "Lost Boats ⛵"}, {"title": "The Moon Moth 🌙 #shorts"}], [0, 95.4], 3, 900)
+    assert t["title"].startswith("In This ") and t["title"].endswith(" #3") and len(t["title"]) <= 90
+    assert "0:00 Lost Boats ⛵\n1:35 The Moon Moth 🌙" in t["description"]
+    assert long.words([{"title": "x"}], [0], 9, 3600)["title"].startswith("1 HOUR In This ")
+
+
+def test_thumbnail(tmp_path):
+    from PIL import Image
+    for i in range(4):
+        Image.new("RGB", (1080, 1920), ("red", "blue", "green", "pink")[i]).save(tmp_path / f"{i}.jpg")
+    long.poster([str(tmp_path / f"{i}.jpg") for i in range(4)], [long.few(t) for t in ("The Elevator Won't Let Us HOME 🛗", "DUCKS Teach on This Floor", "This Slime Is COLLECTING Us", "Pudding")], str(tmp_path / "p.jpg"), True)
+    assert Image.open(tmp_path / "p.jpg").size == (1280, 720)
+    assert long.few("This Slime Is COLLECTING Us 🟢🖼️") == "slime is collecting" and long.few("DUCKS Teach on This Floor 🦆🛗") == "ducks teach"
 
 
 def test_shorts_are_joined(tmp_path):

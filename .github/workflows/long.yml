@@ -19,7 +19,7 @@ permissions: {actions: read, contents: read}
 jobs:
   long:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 240
     env:
       PYTHONUNBUFFERED: "1"
       GITHUB_TOKEN: ${{ github.token }}
