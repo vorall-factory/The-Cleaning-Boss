@@ -178,12 +178,29 @@ def tidy(memory: Memory) -> None:
         print(f"[bot] tidying up did not work this time: {type(e).__name__}: {str(e)[:200]}")
 
 
+def call_long(memory: Memory) -> None:
+    """GitHub sometimes forgets to start the long video at its time. Then this starts it: on its days, from 10 in the morning."""
+    try:
+        t = now()
+        days = [str(x)[:3].lower() for x in CONFIG.get("long", {}).get("days", [])]
+        if t.strftime("%a").lower() not in days or not 10 <= t.hour < 19 or f"long_{code(t.date())}.json" in memory.names:
+            return
+        runs = github("GET", "/actions/workflows/long.yml/runs?per_page=1").get("workflow_runs") or []
+        if runs and (runs[0]["status"] != "completed" or t - dt.datetime.fromisoformat(runs[0]["created_at"].replace("Z", "+00:00")) < dt.timedelta(minutes=90)):
+            return
+        github("POST", "/actions/workflows/long.yml/dispatches", {"ref": "main", "inputs": {"what": "today"}})
+        print("[bot] the long video of today is started")
+    except Exception as e:                                          # this never stops the Shorts
+        print(f"[bot] could not start the long video: {type(e).__name__}: {str(e)[:150]}")
+
+
 def plan() -> int:
     memory = Memory()
     if not CONFIG["posting"]["active"]:
         print("[bot] posting is off in config.yaml: nothing to plan")
         return 0
     tidy(memory)
+    call_long(memory)
     busy, failed, begun, started, no_room = working(), [], 0, now(), full(memory)
     start = max(now() + TOO_LATE, first_moment())
     for day, place, at, seconds in slots(start, now() + AHEAD):

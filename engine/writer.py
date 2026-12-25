@@ -36,7 +36,8 @@ def _ask(prompt: str, temperature: float, key: str, light: bool = False) -> dict
 
 def _clean(x) -> str:
     x = re.sub(r"\([^)]*\)|\[[^\]]*\]|[*_\"“”]", "", str(x or "")).replace("—", ", ").replace("–", ", ").replace(" ,", ",")
-    return re.sub(r"\s+", " ", x).strip()
+    x = re.sub(r"\s+", " ", re.sub(r"\b[Ss]uddenly\b,? ?", "", x)).strip()       # never this word: the sentence is fine without it
+    return x[:1].upper() + x[1:]
 
 
 def count(lines: list[str]) -> int:
