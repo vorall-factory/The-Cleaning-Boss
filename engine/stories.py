@@ -7,11 +7,13 @@ A script: a few lines at the top (title, seconds, idea, creature, cast, thumb), 
 import glob
 import os
 import random
+import re
 
 from .show import path
 
 
 def shot(text: str) -> dict:
+    text = re.sub(r"[,;](?=[a-z]+=)", " ", text)                    # "kerry:read,thing=duck" means "kerry:read thing=duck"
     view, *rest = text.split()
     s: dict = {"view": view}
     for q in rest:

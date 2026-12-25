@@ -17,7 +17,7 @@ SHOW = """YOU WRITE FOR "KERRY": crazy, silly stories on YouTube Shorts, told by
 STYLE = """HOW IT SOUNDS:
 - Very short sentences. Simple words. Every sentence is something we can SEE. Always the same tense.
 - The first line starts with exactly "In this school," and says the crazy thing.
-- Every line leads to the next: because, so, but, then. One problem from start to end.
+- Every line leads to the next (but hardly ever write the word because). One problem from start to end.
 - The jokes are dry and exact: numbers, small stupid details ("It has a student card. It has a B in history.").
 - People can disappear, but they are always fine, and where they were is funny. Something from the beginning comes back at the end, and then the last line gives one more turn, funny or a little scary, that makes people watch again.
 - No lesson, no moral, no "little did they know", no "but that's not all", no "suddenly".
@@ -53,6 +53,10 @@ def problems(lines: list[str], goal: int) -> list[str]:
         bad.append(f"it is too long: {count(lines)} words, it needs {goal}")
     if long := [x for x in lines if len(x.split()) > 32]:
         bad.append(f"these lines are too long to say in one breath: {long[:3]}")
+    if re.search(r"\bstep (one|two|three|four|five|six|seven|eight|\d)", " ".join(lines).lower()):
+        bad.append("it talks about the steps of the plan")
+    if len(lines) > 12 and sum("because" in x.lower() for x in lines) > len(lines) * 0.25:
+        bad.append('almost every sentence says "because": show what happens instead')
     if len(set(lines)) < len(lines):
         bad.append("a line is said twice")
     text = " ".join(lines).lower()
@@ -158,7 +162,7 @@ Return JSON: {{"title": "3 to 7 plain words that say the crazy thing, and one em
 
 VIEWS = """scene = one to three people stand and talk; close = one face, very big (or thing=creature: its face); mind = Kerry reads somebody (kerry:read and one other person, or thing=creature) and we see the thought in a bubble: thinks=THE_WORDS (2 to 5 words); thought = one face with the bubble above it: thinks=THE_WORDS or thought=a thing;
 walk = he walks down the hallway like a star, everybody looks; crowd = many people; run = everybody runs at us, the creature behind them; thing = somebody next to a thing or the creature; huge = the creature fills the room, people small in front (fx=grow: it grows); grab = the creature has the first person, the others look; many = a place full of things, or the creature with its babies;
-peek = the creature looks around the corner, somebody does not see it; empty = nobody there; lesson = everybody sits in class; lunch = three people sit at the cafeteria table (thing=creature: it sits behind them); phone = the school's group chat: chat=FIRST_MESSAGE/SECOND_MESSAGE/THIRD_MESSAGE; tiny = somebody as small as a coin; sign = next to a school sign (sign=WORDS_ON_IT)"""
+peek = the creature looks around the corner, somebody does not see it; empty = nobody there; lesson = everybody sits in class; lunch = three people sit at the cafeteria table (thing=creature: it sits behind them); phone = the school's group chat: chat=FIRST_MESSAGE/SECOND_MESSAGE/THIRD_MESSAGE; tiny = somebody as small as a coin; board=WORDS writes on the board (view scene, place=class); sign = next to a school sign (sign=WORDS_ON_IT)"""
 
 
 def pictures(story: dict, now: dict) -> dict:
@@ -184,7 +188,7 @@ THIS IS HOW ANOTHER FILM WAS DONE (what is said | first picture ; second picture
 
 RULES:
 - The picture shows exactly what the line says at that moment. If the line names somebody, he is in it. Take the thing that is closest to the words, never a random one. The creature is in at least a third of the pictures. Show at least three thoughts in a bubble.
-- One or two pictures for a line. Never the same view twice in a row. Big, close, from below, crowded, empty: always different.
+- One or two pictures for a line. Never the same view twice in a row, and never again and again a whole person and then his face. Change the place at least five times. Big, close, from below, crowded, empty: always different.
 - The first picture is the strongest one. The last picture stays in your head.
 Return JSON: {{"thumb": "thing=creature tface=dizzy, or evil, huge, star: the face that fits", "shots": ["the pictures of line 1", "the pictures of line 2", ... exactly {len(lines)} of them]}}"""
     for attempt in range(3):

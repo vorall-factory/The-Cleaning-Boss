@@ -102,9 +102,49 @@ def weirdest(story: dict) -> dict:
     return {"view": "poster", "thing": "creature", "tface": next((f for f in ("dizzy", "evil", "huge", "star") if f in faces), "dizzy")}
 
 
+SAID = (("class", r"class|board|teacher|homework|quiz|math|desk|period"), ("cafe", r"cafeteria|lunch|eats? |food|kitchen|table"), ("gym", r"\bgym\b|coach|basketball|bleachers"), ("library", r"library|book"), ("office", r"\boffice"), ("yard", r"outside|parking|\bbus\b|street|front door"), ("hall", r"hallway|locker|corridor"))
+
+
+def vary(story: dict) -> None:
+    """The bot's own stories often stay in one place and only show somebody whole and then his face. This makes the pictures change."""
+    lines, n, same, here, wish = story["lines"], 0, 0, "hall", "hall"
+    order = ["hall", "class", "cafe", "gym", "library", "yard"]
+    for l in lines:
+        shots = [q for q in l.get("shots") or [] if isinstance(q, dict)]
+        asked = next((pick(q.get("place"), PLACES) for q in shots if pick(q.get("place"), PLACES)), wish)
+        said = next((p for p, w in SAID if re.search(w, l["say"].lower())), None)
+        if asked != wish:                                          # the story itself goes somewhere else
+            here = wish = asked
+            same = 0
+        if said and said != here and same >= 2:
+            here, same = said, 0
+        elif same >= 7 and here in order:                          # long enough in one room
+            here, same = order[(order.index(here) + 1) % len(order)], 0
+        same += 1
+        for q in shots:
+            if q.get("place") != "belly" and q.get("view") not in ("lesson", "lunch", "empty"):
+                q["place"] = here
+        name = lambda q: str((q.get("who") or [""])[0] if isinstance(q.get("who"), list) else q.get("who") or "").split(":")[0]
+        if len(shots) == 2 and shots[0].get("view") == "scene" and shots[1].get("view") == "close" and name(shots[0]) == name(shots[1]) and len(shots[0].get("who") or []) == 1 and not shots[0].get("thing"):
+            one, two = shots
+            kind = n % 5
+            n += 1
+            if kind == 1:                                          # with the creature next to him
+                one.update(view="thing", thing="creature", tface=("happy", "sad", "evil", "star", "flat")[n % 5])
+            elif kind == 2:                                        # it looks around the corner
+                one.update(view="peek", thing="creature", tface="huge")
+            elif kind == 3:                                        # somebody else is there, too
+                other = next(x for x in ("zoe:hands:shock", "dex:stand:scared", "kerry:fold:smug", "mia:phone:happy") if not x.startswith(name(one)))
+                two.update(view="scene", who=[*two["who"], other])
+            elif kind == 4:                                        # the others look on
+                two.update(view="crowd")
+
+
 def build(story: dict, lines: list[dict]) -> dict:
     """The film: one picture after another. lines = the recorded voice with its times."""
     story = story | {"cast": story.get("cast") or {}}
+    if story.get("n", 0) >= 1000:
+        vary(story)
     shots: list[dict] = []
     time, place = story.get("time", "day"), pick(story.get("place"), PLACES, "hall")
     for i, l in enumerate(lines):
