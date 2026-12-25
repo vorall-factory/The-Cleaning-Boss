@@ -90,7 +90,15 @@ Return JSON: {{"title": "3 to 7 plain words that say the crazy thing, and one em
     lines: list[str] = []
     for i in range(parts):
         part = steps[round(i * len(steps) / parts):round((i + 1) * len(steps) / parts)]
-        out = _ask(f"""{SHOW}
+        before, want = count(lines), goal // parts
+        for more in range(3):                                   # it likes to stop too early: then it goes on with the same steps
+            missing = want - (count(lines) - before)
+            if more and missing < want * 0.15:
+                break
+            last = lines.pop() if more and i == parts - 1 else ""      # the end stays the end
+            how = f"{missing - 8} to {missing + 14} words, in {max(3, round(missing / 11))} to {max(5, round(missing / 8))} lines"
+            again = "" if not more else "\nThese steps are already told too fast above. Go on from the last line with MORE about the same steps: what the others do, one more funny thing that goes wrong, a small exact detail, a thought that Kerry hears."
+            out = _ask(f"""{SHOW}
 
 {STYLE}
 
@@ -101,10 +109,11 @@ NOW ANOTHER STORY. {NEVER_COPY}
 All of its steps: {' / '.join(f'{j + 1}. {x}' for j, x in enumerate(steps))}
 {('ALREADY WRITTEN:' + chr(10) + chr(10).join(lines)) if lines else 'You write the beginning. The first line starts with "In this school," and says the crazy thing.'}
 WRITE NOW ONLY THIS{', it goes on right after the last line' if lines else ''}: {' THEN: '.join(part)}
-{goal // parts - 8} to {goal // parts + 14} words, in {8 if seconds < 120 else 11} to {12 if seconds < 120 else 15} lines. Whole little sentences. Say who does it. No sentence from above again.
-{'This is the end. The last line is short, and it is the best line of all.' if i == parts - 1 else 'It is not the end yet.'}
+{how}.{again} Whole little sentences. Say who does it. No sentence from above again.
+{'This is the end. The last line is short, and it is the best line of all.' if i == parts - 1 and not more else 'It is not the end yet.' + (f' Later it will end with: {last}' if last else '')}
 Return JSON: {{"lines": ["...", ...]}}""", 0.85, "lines")
-        lines += [x for x in (_clean(q.get("say") if isinstance(q, dict) else q) for q in out["lines"]) if x and x not in lines]
+            lines += [x for x in (_clean(q.get("say") if isinstance(q, dict) else q) for q in out["lines"]) if x and x not in lines and x != last]
+            lines += [last] if last else []
     return {"title": plan.get("title"), "idea": plan.get("idea"), "creature": plan.get("creature"), "lines": lines}
 
 
@@ -132,7 +141,7 @@ Return JSON: {{"title": "3 to 7 plain words that say the crazy thing, and one em
             out = in_steps(seconds, done, seed, goal, now)
         lines = [x for x in (_clean(q.get("say") if isinstance(q, dict) else q) for q in out["lines"]) if x]
         bad = problems(lines, goal)
-        if best is None or len(bad) < len(best):
+        if best is None or (len(bad), -count(lines)) < (len(best), -count(found["lines"])):
             best, found = bad, out | {"lines": lines}
         if not bad:
             break
