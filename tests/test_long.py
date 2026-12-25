@@ -4,15 +4,13 @@ import subprocess
 from engine import long
 
 
-def test_different_stories_first_then_their_other_parts():
+def test_eight_to_ten_minutes_of_different_stories():
     shorts = [{"key": f"k{i:02d}", "title": f"Story {i}", "story": str(i // 2), "seconds": (95, 170)[i % 2], "views": 100 - i} for i in range(40)]
-    picked = long.choose(shorts, 600)
+    picked = long.choose(shorts)
     assert 480 <= sum(s["seconds"] for s in picked) <= 600
     assert len({s["story"] for s in picked}) == len(picked) == len({s["title"] for s in picked})
     assert picked[0]["title"] == "Story 0", "the most watched one comes first"
     assert long.choose(shorts[:3]) == [], "not enough yet: it waits"
-    lots = long.choose(shorts, 3600)
-    assert 3000 < sum(s["seconds"] for s in lots) <= 3600 and [s["key"] for s in lots[:2]] == ["k00", "k01"], "the parts of a story stay together"
 
 
 def test_title_and_chapters():

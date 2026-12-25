@@ -28,21 +28,17 @@ from .show import CONFIG, out
 DAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 AT = CONFIG["post_times"].get("long", "14:30")
 SHORTEST, LONGEST = (m * 60 for m in CONFIG["long"]["minutes"])
-QUARTER = 14.5 * 60                                                # what YouTube takes from a channel that may not post more than 15 minutes
 FF = review.FFMPEG
 
 
-def choose(shorts: list[dict], longest: float = LONGEST) -> list[dict]:
-    """Different stories, the most watched first. When they are not enough, the other parts of these stories come along, right after each other."""
-    best, picked, total = sorted(shorts, key=lambda s: -s.get("views", 0)), [], 0
-    for other_parts in (False, True):
-        for s in best:
-            if s in picked or total + s["seconds"] > longest or s["title"] in {p["title"] for p in picked} or not other_parts and s["story"] in {p["story"] for p in picked}:
-                continue
-            picked.append(s)
-            total += s["seconds"]
-    order = list(dict.fromkeys(p["story"] for p in picked))
-    picked.sort(key=lambda s: (order.index(s["story"]), s["key"]))
+def choose(shorts: list[dict]) -> list[dict]:
+    """8 to 10 minutes of different stories, the most watched first."""
+    picked, total = [], 0
+    for s in sorted(shorts, key=lambda s: -s.get("views", 0)):
+        if total + s["seconds"] > LONGEST or s["story"] in {p["story"] for p in picked} or s["title"] in {p["title"] for p in picked}:
+            continue
+        picked.append(s)
+        total += s["seconds"]
     return picked if total >= SHORTEST else []
 
 
@@ -165,18 +161,6 @@ def number(memory) -> int:
     return 1 + len([n for n in memory.names if re.fullmatch(r"long_\d{6}\.json", n) and n < today])
 
 
-def room(memory) -> float:
-    """How long it may be: 30 minutes, and never more than YouTube takes from this channel."""
-    try:
-        said = google_io.YouTube("YT_REFRESH_TOKEN").svc.channels().list(part="status", mine=True).execute(num_retries=3)["items"][0]["status"].get("longUploadsStatus", "")
-    except Exception as e:
-        said = f"unknown ({type(e).__name__})"
-    print(f"[long] videos over 15 minutes: {said}")
-    if said in ("disallowed", "eligible"):
-        return QUARTER
-    return LONGEST
-
-
 def again() -> int:
     """New title and picture for today's long video, which is already on YouTube."""
     memory, name = bot.Memory(), f"long_{now():%y%m%d}.json"
@@ -214,9 +198,9 @@ def main(only_try: bool = False) -> int:
                 print("[long] it has its thumbnail")
         print("[long] today's long video is already made")
         return 0
-    found, files, longest = ready(memory), {}, room(memory)
+    found, files = ready(memory), {}
     while True:                                                    # a Short whose file is gone is left out, and another one is taken
-        picked = choose(found, longest)
+        picked = choose(found)
         gone = [s for s in picked if s["key"] not in files and not files.setdefault(s["key"], fetch(s))]
         if not gone:
             break

@@ -1,7 +1,7 @@
 # KERRY. OWNER RULES (Dec 24, 2026) - the bot reads its numbers from here.
 show: Kerry
 timezone: America/New_York
-long: {days: [Mon, Wed, Fri], minutes: [8, 30], fps: 24, title: "In This World 👀 Kerry's FUNNIEST School Stories"}    # 3 a week, 1920x1080. OWNER RULE (Dec 25, 2026): up to 30 minutes, never 1 hour
+long: {days: [Mon, Wed, Fri], minutes: [8, 10], fps: 24, title: "In This World 👀 Kerry's FUNNIEST School Stories"}    # 3 a week, 1920x1080. OWNER RULE (Dec 25, 2026): 8 to 10 minutes, give or take
 short: {a_day: 10, seconds: {95: 5, 170: 5}, fps: 24}         # 5 of 1:35 and 5 of 2:50 a day
 
 post_times:            # New York time, the same as the other channels
