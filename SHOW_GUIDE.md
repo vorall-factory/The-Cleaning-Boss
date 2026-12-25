@@ -13,4 +13,4 @@
 
 ## The guardrails (Jimmy, Dec 25, 2026)
 `engine/guard.py`, the same in all six bots. The numbers are locked: 10 Shorts a day, their lengths and hours, 2 long videos a month of 8 to 10 minutes, the narrator. When `config.yaml` says something else, nothing is posted. Bad words, brands, links, cruelty, romance, politics are never allowed, checked when a story is written and again right before YouTube. A second look checks every new story. Never more than 30 uploads in 24 hours. A rule changes only when Jimmy says so.
-- No tags and no hashtags on any video, only a brief description. (Jimmy, Dec 25, 2026)
+- No tags and no hashtags on any video. A Short has only its title, no description. A long video has a brief description. (Jimmy, Dec 25, 2026)
