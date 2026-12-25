@@ -83,7 +83,7 @@ def _try(model: str, key: str, prompt: str, temperature: float) -> tuple[dict | 
                     return None, reason
                 continue
             r.raise_for_status()
-            return json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"]), ""
+            return json.JSONDecoder().raw_decode(r.json()["candidates"][0]["content"]["parts"][0]["text"].strip())[0], ""      # the light one sometimes adds something after its answer
         except requests.exceptions.HTTPError as e:         # bad or blocked key (400/403): next key
             return None, str(e)[:160]
         except requests.exceptions.RequestException as e:   # timeout / dropped connection
@@ -94,7 +94,7 @@ def _try(model: str, key: str, prompt: str, temperature: float) -> tuple[dict | 
             time.sleep(10)
         except Exception as e:                             # truncated/invalid JSON: ask again; anything else: move on
             reason = str(e)[:160]
-            if "JSON" not in reason and "Expecting" not in reason:
+            if not isinstance(e, ValueError):
                 return None, reason
             print(f"[gemini] {model}: unreadable answer, asking again", flush=True)
     return None, reason

@@ -49,9 +49,15 @@ def drive() -> str:
             f"may send email: {'gmail.send' in p.get('scope', '')}")
 
 
+def lasts(secret: str) -> str:
+    """A login of a Google project that is still "in testing" stops after 7 days. Google says so when it is used."""
+    p = login(secret)
+    return "" if "refresh_token_expires_in" not in p else f", BUT THIS LOGIN STOPS IN {int(p['refresh_token_expires_in']) / 86400:.1f} DAYS (the Google project is still in testing)"
+
+
 for name, secret, test in (("YouTube", "YT_REFRESH_TOKEN", channel), ("Drive", "DRIVE_REFRESH_TOKEN", drive)):
     if os.environ.get(secret, "").strip():
-        print(f"[check] {name}: {test()}")
+        print(f"[check] {name}: {test()}{lasts(secret)}")
 for name, test in (("The bot's Drive folder", lambda: f"works, {len(__import__('engine.bot', fromlist=['x']).Memory().names)} notes in it"),
                    ("The bot's YouTube", lambda: "works, it can see the channel and what is scheduled" if google_io.YouTube("YT_REFRESH_TOKEN").channel() and google_io.YouTube("YT_REFRESH_TOKEN").video_at(dt.datetime.now(dt.timezone.utc)) is None else "?")):
     try:

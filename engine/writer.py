@@ -112,8 +112,12 @@ WRITE NOW ONLY THIS{', it goes on right after the last line' if lines else ''}: 
 {how}.{again} Whole little sentences. Say who does it. No sentence from above again.
 {'This is the end. The last line is short, and it is the best line of all.' if i == parts - 1 and not more else 'It is not the end yet.' + (f' Later it will end with: {last}' if last else '')}
 Return JSON: {{"lines": ["...", ...]}}""", 0.85, "lines")
-            lines += [x for x in (_clean(q.get("say") if isinstance(q, dict) else q) for q in out["lines"]) if x and x not in lines and x != last]
-            lines += [last] if last else []
+            new = [x for x in (_clean(q.get("say") if isinstance(q, dict) else q) for q in out["lines"]) if x and x not in lines and x != last]
+            end = [last] if last else new[-1:] if i == parts - 1 else []
+            for x in new if last or not end else new[:-1]:             # and never much more than fits into the video
+                if count(lines) - before + count([x]) + count(end) <= want * 1.15:
+                    lines.append(x)
+            lines += end
     return {"title": plan.get("title"), "idea": plan.get("idea"), "creature": plan.get("creature"), "lines": lines}
 
 

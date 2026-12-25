@@ -163,3 +163,28 @@ def test_the_school_looks_like_its_season():
         assert season.of(dt.date(2026, 12, 1) + dt.timedelta(days=i))["look"] in season.LOOKS
     bot.plan()
     assert json.loads(FILES["story_261225_01.json"])["look"] == "christmas"
+
+
+def test_drive_stays_small_and_nothing_is_forgotten():
+    FILES["thumb_261201_01.jpg"] = FILES["thumb_261225_01.jpg"] = FILES["waiting_261224_09.mp4"] = '"file"'
+    FILES["story_261224_09.json"] = json.dumps({"title": "Late One 😱", "idea": "x", "made": "waiting_261224_09.mp4", "waiting": True, "lasts": 95, "fixed": True})
+    bot.tidy(bot.Memory())
+    assert "thumb_261201_01.jpg" not in FILES and "thumb_261225_01.jpg" in FILES
+    assert [p["title"] for p in POSTED] == ["Late One 😱"] and "waiting_261224_09.mp4" not in FILES and "done_261224_09.json" in FILES
+    bot.tidy(bot.Memory())
+    assert len(POSTED) == 1
+
+
+def test_a_long_story_gets_its_full_length(monkeypatch):
+    """The light writer always stops too early (or never stops): the words still fit the video."""
+    for each in (4, 40):
+        n = [0]
+        def ask(prompt, *a, **k):
+            if '"steps"' in prompt:
+                return {"title": "x", "idea": "x", "steps": [f"step {i}" for i in range(16)]}
+            n[0] += 1
+            return {"lines": [f"Call {n[0]} says line {i} and some more little words here." for i in range(each)]}
+        monkeypatch.setattr(writer, "_ask", ask)
+        monkeypatch.setattr(writer, "examples", lambda *a: "")
+        words = writer.count(writer.in_steps(170, [], 1, 540, {"name": "x", "about": "y"})["lines"])
+        assert (400 if each == 4 else 460) < words < 640, (each, words)

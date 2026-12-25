@@ -15,6 +15,7 @@ import datetime as dt
 import html
 import json
 import os
+import re
 import sys
 from zoneinfo import ZoneInfo
 
@@ -157,11 +158,32 @@ def thumbnail(memory: Memory, day: str, place: int) -> None:
         print(f"[bot] {day} {place:02d}: YouTube did not take the thumbnail ({str(e)[:200]})")
 
 
+def tidy(memory: Memory) -> None:
+    """Drive stays small, and a finished Short is never forgotten: one that waited for room on YouTube until its time was over goes out late."""
+    days = {code(now().date() - dt.timedelta(days=k)) for k in range(-3, 12)}
+    try:
+        if any(re.fullmatch(r"thumb_\d{6}_\d\d\.jpg", n) and n[6:12] not in days for n in memory.names):
+            for f in memory.drive.list_files(memory.folder):
+                if re.fullmatch(r"thumb_\d{6}_\d\d\.jpg", f["name"]) and f["name"][6:12] not in days:
+                    memory.drive.delete(f["id"])
+                    memory.names.discard(f["name"])
+        for n in sorted(x for x in memory.names if re.fullmatch(r"waiting_\d{6}_\d\d\.mp4", x)):
+            day, place = n[8:14], int(n[15:17])
+            at = next((a for d, p, a, _ in slots(now() - dt.timedelta(days=3), now() + TOO_LATE) if (d, p) == (day, place)), None)
+            if at and not full(memory) and f"done_{day}_{place:02d}.json" not in memory.names and (story := memory.read(f"story_{day}_{place:02d}.json") or {}).get("waiting"):
+                post_made(memory, day, place, at, story)
+    except google_io.NoRoom:
+        memory.write("full.json", {"at": now().isoformat()})
+    except Exception as e:                                          # tidying up never stops the channel
+        print(f"[bot] tidying up did not work this time: {type(e).__name__}: {str(e)[:200]}")
+
+
 def plan() -> int:
     memory = Memory()
     if not CONFIG["posting"]["active"]:
         print("[bot] posting is off in config.yaml: nothing to plan")
         return 0
+    tidy(memory)
     busy, failed, begun, started, no_room = working(), [], 0, now(), full(memory)
     start = max(now() + TOO_LATE, first_moment())
     for day, place, at, seconds in slots(start, now() + AHEAD):
