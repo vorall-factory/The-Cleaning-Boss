@@ -211,8 +211,16 @@ def title(text: str) -> str:
     """OWNER RULE: short, it only describes the video, one emoji."""
     text = re.sub(r"[\"“”#.]", "", str(text or "")).strip()
     emoji = "".join(re.findall(r"[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\u231A-\u23FF]", text))[:1] or "👀"
-    plain = " ".join(re.sub(r"[^\w\s',?!:-]", "", text).split()[:6])
+    plain = whole(" ".join(re.sub(r"[^\w\s',?!:-]", "", text).split()[:7]))
     return f"{plain} {emoji}"
+
+
+def whole(plain: str) -> str:
+    """A title never stops in the middle: "The Countdown Stop at" becomes "The Countdown Stop"."""
+    w = plain.split()
+    while len(w) > 3 and w[-1].lower().strip(",:-") in ("a", "an", "the", "at", "of", "to", "in", "on", "with", "and", "for", "from", "his", "her", "my", "our", "is", "by", "or", "but", "into"):
+        w.pop()
+    return " ".join(w)
 
 
 def write(seconds: int, done: list[str], seed: int, now: dict) -> dict:
