@@ -25,3 +25,9 @@ def test_shorts_are_joined(tmp_path):
         subprocess.run([long.FF, "-y", "-loglevel", "error", "-f", "lavfi", "-i", f"color={c}:s=1080x1920:r=24:d=1", "-f", "lavfi", "-i", "sine=d=1", "-shortest", files[-1]], check=True)
     starts = long.join(files, str(tmp_path / "long.mp4"))
     assert starts[0] == 0 and 0.9 < starts[1] < 1.2 and 1.8 < long.seconds(str(tmp_path / "long.mp4")) < 2.4
+
+def test_only_whole_shorts_are_used(tmp_path):
+    whole, silent = str(tmp_path / "a.mp4"), str(tmp_path / "b.mp4")
+    subprocess.run([long.FF, "-y", "-loglevel", "error", "-f", "lavfi", "-i", "color=red:s=108x192:r=24:d=2", "-f", "lavfi", "-i", "sine=d=2", "-shortest", whole], check=True)
+    subprocess.run([long.FF, "-y", "-loglevel", "error", "-f", "lavfi", "-i", "color=red:s=108x192:r=24:d=2", silent], check=True)
+    assert long.whole(whole, 2) and not long.whole(whole, 8) and not long.whole(silent, 2)

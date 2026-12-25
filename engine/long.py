@@ -62,6 +62,12 @@ def ready(memory) -> list[dict]:
     return [f for f in found if f["views"] >= 0]
 
 
+def whole(file: str, want: float) -> bool:
+    """Is this the finished Short, with its sound and its full length?"""
+    said = subprocess.run([FF, "-hide_banner", "-i", file], capture_output=True, text=True).stderr
+    return "Audio:" in said and "Duration: N/A" not in said and "Duration:" in said and seconds(file) > want * 0.85
+
+
 def fetch(s: dict) -> str | None:
     """The finished file of a Short, from GitHub."""
     runs = github("GET", f"/actions/workflows/short.yml/runs?status=success&per_page=100&created=>={now().date() - dt.timedelta(days=8)}").get("workflow_runs", [])
@@ -71,11 +77,12 @@ def fetch(s: dict) -> str | None:
         for a in github("GET", f"/actions/runs/{r['id']}/artifacts").get("artifacts", []):
             if a["name"] == "video" and not a["expired"]:
                 z = zipfile.ZipFile(io.BytesIO(requests.get(a["archive_download_url"], timeout=600, headers={"Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}"}).content))
-                name = next(n for n in z.namelist() if n.endswith(".mp4"))
                 file = out(f"part_{s['day']}_{s['place']:02d}.mp4")
-                with open(file, "wb") as f:
-                    f.write(z.read(name))
-                return file
+                for name in sorted((n for n in z.namelist() if n.endswith(".mp4")), key=lambda n: -z.getinfo(n).file_size):   # single pieces without sound can lie next to it
+                    with open(file, "wb") as f:
+                        f.write(z.read(name))
+                    if whole(file, s["seconds"]):
+                        return file
     return None
 
 
