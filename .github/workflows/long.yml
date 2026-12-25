@@ -31,5 +31,11 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with: {python-version: "3.12", cache: pip}
-      - run: pip install -q -r requirements.txt requests
+      - name: Install
+        run: |          # tried again when a download server is busy, so one hiccup doesn't stop a video
+          for i in 1 2 3 4 5; do
+            pip install -q -r requirements.txt requests && exit 0
+            echo "a download server is busy - trying again"; sleep $((i * 30))
+          done
+          exit 1
       - run: python -m engine.long ${{ inputs.what }}

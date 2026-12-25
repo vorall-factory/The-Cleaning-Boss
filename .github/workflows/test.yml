@@ -12,6 +12,12 @@ jobs:
         with: {python-version: "3.12", cache: pip}
       - uses: actions/setup-node@v5
         with: {node-version: 22, cache: npm}
-      - run: pip install -q -r requirements.txt pytest && npm ci --omit=dev
+      - name: Install
+        run: |          # tried again when a download server is busy, so one hiccup doesn't stop a video
+          for i in 1 2 3 4 5; do
+            pip install -q -r requirements.txt pytest && npm ci --omit=dev && exit 0
+            echo "a download server is busy - trying again"; sleep $((i * 30))
+          done
+          exit 1
       - run: python -m pytest -q tests
       - run: npx esbuild studio/auto.js --bundle --log-level=warning --outdir=out
