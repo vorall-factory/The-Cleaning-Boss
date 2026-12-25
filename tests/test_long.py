@@ -16,18 +16,16 @@ def test_different_stories_first_then_their_other_parts():
 
 
 def test_title_and_chapters():
-    t = long.words([{"title": "Lost Boats ⛵"}, {"title": "The Moon Moth 🌙 #shorts"}], [0, 95.4], 3, 900)
+    t = long.words([{"title": "Lost Boats ⛵"}, {"title": "The Moon Moth 🌙 #shorts"}], [0, 95.4], 3)
     assert t["title"].startswith("In This ") and t["title"].endswith(" #3") and len(t["title"]) <= 90
     assert "0:00 Lost Boats ⛵\n1:35 The Moon Moth 🌙" in t["description"]
-    t = long.words([{"title": "x"}], [0], 9, 3600)["title"]
-    assert t.startswith("In This ") and t.endswith("#9 (1 HOUR)")
 
 
 def test_thumbnail(tmp_path):
     from PIL import Image
     for i in range(4):
         Image.new("RGB", (1080, 1920), ("red", "blue", "green", "pink")[i]).save(tmp_path / f"{i}.jpg")
-    long.poster([str(tmp_path / f"{i}.jpg") for i in range(4)], str(tmp_path / "p.jpg"), True)
+    long.poster([str(tmp_path / f"{i}.jpg") for i in range(4)], str(tmp_path / "p.jpg"))
     assert Image.open(tmp_path / "p.jpg").size == (1280, 720)
 
 

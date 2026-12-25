@@ -19,7 +19,7 @@ import sys
 import zipfile
 
 import requests
-from PIL import Image, ImageDraw, ImageEnhance, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageEnhance, ImageOps
 
 from . import bot, google_io, review
 from .bot import NY, github, now
@@ -28,7 +28,6 @@ from .show import CONFIG, out
 DAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 AT = CONFIG["post_times"].get("long", "14:30")
 SHORTEST, LONGEST = (m * 60 for m in CONFIG["long"]["minutes"])
-HOUR = 62 * 60
 QUARTER = 14.5 * 60                                                # what YouTube takes from a channel that may not post more than 15 minutes
 FF = review.FFMPEG
 
@@ -117,7 +116,7 @@ def join(files: list[str], to: str) -> list[float]:
     return starts
 
 
-def poster(files: list[str], to: str, hour: bool = False) -> None:
+def poster(files: list[str], to: str) -> None:
     """OWNER RULE: four slanted pictures side by side, big faces, no words on them (Dec 25, 2026)."""
     k, W, H, slant = 2, 1280, 720, 90
     sheet, edge = Image.new("RGB", (W * k, H * k), "white"), (W + slant) / len(files)
@@ -135,31 +134,10 @@ def poster(files: list[str], to: str, hour: bool = False) -> None:
     pen = ImageDraw.Draw(sheet)
     for i in range(1, len(files)):
         pen.line([(i * edge * k, -9), ((i * edge - slant) * k, H * k + 9)], fill="white", width=9 * k)
-
-    def write(text: str, x: float, y: float, size: int, room: float, color="white") -> None:
-        while True:
-            font = ImageFont.truetype(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "fonts", "Montserrat.ttf"), size * k)
-            font.set_variation_by_axes([900])
-            lines, line = [], ""
-            for w in text.split():
-                if line and font.getlength(f"{line} {w}") > room * k:
-                    lines.append(line)
-                    line = w
-                else:
-                    line = f"{line} {w}".strip()
-            lines.append(line)
-            if size < 24 or max(font.getlength(q) for q in lines) <= room * k and len(lines) <= 2:
-                break
-            size -= 2
-        for j, q in enumerate(reversed(lines)):
-            pen.text((x * k, (y - j * size * 1.02) * k), q, font=font, fill=color, anchor="ms", stroke_width=round(size * k * 0.13), stroke_fill="black")
-
-    if hour:
-        write("1 HOUR", W / 2, H - 28, 150, W - 80, "#ffd21f")
     sheet.resize((W, H), Image.LANCZOS).save(to, quality=92)
 
 
-def picture(memory, picked: list[dict], to: str, hour: bool = False) -> bool:
+def picture(memory, picked: list[dict], to: str) -> bool:
     have = {f["name"]: f["id"] for f in memory.drive.list_files(memory.folder)}
     files, seen = [], set()
     for s in [*{p["story"]: p for p in reversed(picked)}.values()][::-1] + picked:           # different stories first
@@ -169,14 +147,14 @@ def picture(memory, picked: list[dict], to: str, hour: bool = False) -> bool:
             memory.drive.download(have[n], files[-1])
     if len(files) < 3:
         return False
-    poster(files, to, hour)
+    poster(files, to)
     return True
 
 
-def words(picked: list[dict], starts: list[float], number: int = 1, long_: float = 0) -> dict:
+def words(picked: list[dict], starts: list[float], number: int = 1) -> dict:
     """Title, description and chapters. OWNER RULE: the title has "In This World" or "In This Town" in it, and a number."""
     clean = lambda t: re.sub(r"\s+", " ", re.sub(r"#\w+", "", t)).strip()
-    title = f"{CONFIG['long']['title']} #{number}{' (1 HOUR)' if long_ >= 58 * 60 else ''}"
+    title = f"{CONFIG['long']['title']} #{number}"
     start = re.match(r"In This \w+", CONFIG["long"]["title"])[0]
     clock = lambda t: (f"{int(t) // 3600}:{int(t) // 60 % 60:02d}:{int(t) % 60:02d}" if t >= 3600 else f"{int(t) // 60}:{int(t) % 60:02d}")
     return {"title": title, "description": f"{start}, nothing is normal. {len(picked)} funny animated stories in one video. Which one is your favorite?\n\n" + "\n".join(f"{clock(t)} {clean(s['title'])}" for s, t in zip(picked, starts)) + "\n\nNew stories every day."}
@@ -188,7 +166,7 @@ def number(memory) -> int:
 
 
 def room(memory) -> float:
-    """How long it may be: 30 minutes, from the 7th one on an hour, and never more than YouTube takes from this channel."""
+    """How long it may be: 30 minutes, and never more than YouTube takes from this channel."""
     try:
         said = google_io.YouTube("YT_REFRESH_TOKEN").svc.channels().list(part="status", mine=True).execute(num_retries=3)["items"][0]["status"].get("longUploadsStatus", "")
     except Exception as e:
@@ -196,7 +174,7 @@ def room(memory) -> float:
     print(f"[long] videos over 15 minutes: {said}")
     if said in ("disallowed", "eligible"):
         return QUARTER
-    return HOUR if number(memory) >= CONFIG["long"].get("hour_from", 7) else LONGEST
+    return LONGEST
 
 
 def again() -> int:
@@ -211,7 +189,7 @@ def again() -> int:
         d, day, place = memory.read(key), key[5:11], int(key[12:14])
         told = memory.read(f"story_{day}_{place:02d}.json") or {}
         picked.append({"key": key, "day": day, "place": place, "title": d["title"], "story": f"{told.get('story') or told.get('number') or told.get('n') or key}"})
-    yt, title = google_io.YouTube("YT_REFRESH_TOKEN"), words(picked, [0] * len(picked), number(memory), done["seconds"])["title"]
+    yt, title = google_io.YouTube("YT_REFRESH_TOKEN"), words(picked, [0] * len(picked), number(memory))["title"]
     yt.rename(done["video"], title)
     has = picture(memory, picked, out("long.jpg")) and yt.thumbnail(done["video"], out("long.jpg"))
     memory.write(name, done | {"title": title} | ({"thumb": "set"} if has else {}))
@@ -249,11 +227,11 @@ def main(only_try: bool = False) -> int:
     file = out("long.mp4")
     starts = join([files[s["key"]] for s in picked], file)
     long_ = seconds(file)
-    text = words(picked, starts, number(memory), long_)
+    text = words(picked, starts, number(memory))
     print(f"[long] {text['title']}: {len(picked)} stories, {long_ / 60:.1f} minutes")
     if bad := [b for b in review.problems(file, "long", long_) if any(w in b for w in ("damaged", "no sound", "is not", "stretched"))]:
         raise SystemExit(f"[long] not good enough to post: {bad}")
-    has = picture(memory, picked, out("long.jpg"), long_ >= 58 * 60)
+    has = picture(memory, picked, out("long.jpg"))
     if only_try:
         review.save(file, f"LONG - {text['title']}.mp4")
         if has:
