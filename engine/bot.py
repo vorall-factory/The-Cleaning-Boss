@@ -218,7 +218,15 @@ def plan() -> int:
             continue
         tries = memory.read("attempts.json") or {}
         name = f"{day}_{place:02d}"
-        if tries.get(name, 0) >= 3:                                # it failed 3 times: this one is skipped, the rest goes on
+        if tries.get(name, 0) == 3 and at - now() > dt.timedelta(minutes=75):      # it failed 3 times: a new story instead, once
+            try:
+                write_story(memory, day, place, seconds)
+                tries[name] = 10
+            except RuntimeError as e:
+                print(f"[bot] {name}: {e}")
+                failed.append(name)
+                continue
+        if tries.get(name, 0) in range(3, 10) or tries.get(name, 0) >= 13:            # nothing helps: this one is skipped, the rest goes on
             continue
         if len(busy) + begun < CONFIG["posting"]["at_once"]:
             github("POST", "/actions/workflows/short.yml/dispatches", {"ref": "main", "inputs": {"day": day, "place": str(place)}})

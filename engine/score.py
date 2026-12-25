@@ -93,7 +93,8 @@ def score(voice, moods, sounds, seconds, n_story=1, season=""):
         g = np.convolve(np.pad(np.array([MOODS.get(mood(x / SR), MOODS["fun"])[j] for x in at], float), 12, "edge"), k, "valid")
         music += bus[j] * np.interp(np.arange(n), at, g)
     for name, when, g in sounds:
-        put(fx, SOUND[name](), when, .6 * g)
+        if name in SOUND:                                       # the writer sometimes invents a sound: then there is none
+            put(fx, SOUND[name](), when, .6 * g)
     room = band(R.normal(size=int(.9 * SR)) * np.exp(-time(.9) * 6), 200, 6000)
     room /= np.sqrt((room ** 2).sum())
     wet = lambda x: fftconvolve(x, room)[:n]

@@ -37,9 +37,22 @@ def keys() -> list[str]:
 
 
 def ask(prompt: str, model: str = "gemini-flash-latest", temperature: float = 1.0, light: bool = False) -> dict | None:
+    """Google is sometimes busy for a minute or two (503): then the whole round is tried again."""
+    for wait in (0, 60, 150):
+        if wait:
+            print(f"[gemini] Google is busy: again in {wait} seconds", flush=True)
+            time.sleep(wait)
+        answer, errors = _round(prompt, model, temperature, light)
+        if answer is not None or not any(": 50" in e or "imed out" in e for e in errors):
+            return answer
+        _spent.clear()
+    return None
+
+
+def _round(prompt: str, model: str, temperature: float, light: bool) -> tuple[dict | None, list[str]]:
     all_keys = keys()
     if not all_keys:
-        return None
+        return None, []
     errors = []
     order = list(dict.fromkeys(([LITE] if light else []) + [model] + MODELS))
     for m in [x for x in order if x not in _spent] or order:
@@ -51,7 +64,7 @@ def ask(prompt: str, model: str = "gemini-flash-latest", temperature: float = 1.
                     print(f"[gemini] {m} (key {n}): answered", flush=True)
                     LAST["model"] = m
                     _spent.discard(m)
-                    return answer
+                    return answer, errors
                 reasons.append(reason)
                 errors.append(f"{m} (key {n}): {_hide(reason, all_keys)}")
             if round_no == 2 or any(r != USED_UP for r in reasons):
@@ -61,7 +74,7 @@ def ask(prompt: str, model: str = "gemini-flash-latest", temperature: float = 1.
             print(f"[gemini] {m}: every key is busy - waiting a minute before the next model", flush=True)
             time.sleep(60)
     print("[gemini] failed:", " | ".join(errors))
-    return None
+    return None, errors
 
 
 def _try(model: str, key: str, prompt: str, temperature: float) -> tuple[dict | None, str]:
