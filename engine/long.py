@@ -176,7 +176,7 @@ def picture(memory, picked: list[dict], to: str, hour: bool = False) -> bool:
 def words(picked: list[dict], starts: list[float], number: int = 1, long_: float = 0) -> dict:
     """Title, description and chapters. OWNER RULE: the title has "In This World" or "In This Town" in it, and a number."""
     clean = lambda t: re.sub(r"\s+", " ", re.sub(r"#\w+", "", t)).strip()
-    title = f"{'1 HOUR ' if long_ >= 58 * 60 else ''}{CONFIG['long']['title']} #{number}"
+    title = f"{CONFIG['long']['title']} #{number}{' (1 HOUR)' if long_ >= 58 * 60 else ''}"
     start = re.match(r"In This \w+", CONFIG["long"]["title"])[0]
     clock = lambda t: (f"{int(t) // 3600}:{int(t) // 60 % 60:02d}:{int(t) % 60:02d}" if t >= 3600 else f"{int(t) // 60}:{int(t) % 60:02d}")
     return {"title": title, "description": f"{start}, nothing is normal. {len(picked)} funny animated stories in one video. Which one is your favorite?\n\n" + "\n".join(f"{clock(t)} {clean(s['title'])}" for s, t in zip(picked, starts)) + "\n\nNew stories every day."}

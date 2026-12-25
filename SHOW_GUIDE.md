@@ -9,4 +9,4 @@
 - All characters are our own designs. No Roblox or other company's names, characters or logos, and no copied stories.
 - The thumbnail is the weirdest character on the screen, one big face, no words.
 - Silly is enough: "these are silly videos, as long as there is something to watch it's fine".
-- Long videos (3 a week: Mon, Wed, Fri) are finished Shorts put together, different stories first; nothing new is drawn. Up to 30 minutes, from the 7th one on up to 1 hour. The title always has "In This World" or "In This Town" in it and a number (#1, #2 ...), never the name of a game. The thumbnail is four slanted pictures, no words about the stories on them. (Jimmy, Dec 25, 2026)
+- Long videos (3 a week: Mon, Wed, Fri) are finished Shorts put together, different stories first; nothing new is drawn. Up to 30 minutes, from the 7th one on up to 1 hour. The title always STARTS with "In This World" or "In This Town", and has a number (#1, #2 ...), never the name of a game. The thumbnail is four slanted pictures, no words about the stories on them. (Jimmy, Dec 25, 2026)

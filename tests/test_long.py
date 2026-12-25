@@ -19,7 +19,8 @@ def test_title_and_chapters():
     t = long.words([{"title": "Lost Boats ⛵"}, {"title": "The Moon Moth 🌙 #shorts"}], [0, 95.4], 3, 900)
     assert t["title"].startswith("In This ") and t["title"].endswith(" #3") and len(t["title"]) <= 90
     assert "0:00 Lost Boats ⛵\n1:35 The Moon Moth 🌙" in t["description"]
-    assert long.words([{"title": "x"}], [0], 9, 3600)["title"].startswith("1 HOUR In This ")
+    t = long.words([{"title": "x"}], [0], 9, 3600)["title"]
+    assert t.startswith("In This ") and t.endswith("#9 (1 HOUR)")
 
 
 def test_thumbnail(tmp_path):
