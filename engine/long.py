@@ -117,28 +117,11 @@ def join(files: list[str], to: str) -> list[float]:
     return starts
 
 
-SMALL = {"the", "a", "an", "this", "my", "our", "his", "her"}
-WEAK = {"is", "the", "a", "an", "on", "of", "to", "in", "with", "and", "has", "for", "into", "my", "our", "at", "from", "are", "was", "it", "won't", "can't", "never", "every", "ate", "eats", "behind", "lives", "let", "lets", "runs", "becomes", "us", "me", "who", "that", "he's", "it's"}
-
-
-def few(title: str) -> str:
-    """Two or three words of a title, for the thumbnail."""
-    q = re.sub(r"[^\w\s'’-]", " ", re.sub(r"#\w+", "", title)).lower().split()
-    while len(q) > 2 and q[0] in SMALL:
-        q = q[1:]
-    n = 2
-    while n < min(len(q), 5) and q[n - 1] in WEAK:
-        n += 1
-    while n > 2 and q[n - 1] in WEAK:
-        n -= 1
-    return " ".join(q[:n])
-
-
-def poster(files: list[str], says: list[str], to: str, hour: bool = False) -> None:
-    """OWNER RULE: four slanted pictures side by side, big faces, two or three words under each."""
+def poster(files: list[str], to: str, hour: bool = False) -> None:
+    """OWNER RULE: four slanted pictures side by side, big faces, no words on them (Dec 25, 2026)."""
     k, W, H, slant = 2, 1280, 720, 90
     sheet, edge = Image.new("RGB", (W * k, H * k), "white"), (W + slant) / len(files)
-    for i, (f, say) in enumerate(zip(files, says)):
+    for i, f in enumerate(files):
         left = i * edge
         shape = [(left, 0), (left + edge, 0), (left + edge - slant, H), (left - slant, H)]
         x0, x1 = max(0, left - slant), min(W, left + edge)            # only what is seen, so nobody is cut at the two ends
@@ -171,9 +154,6 @@ def poster(files: list[str], says: list[str], to: str, hour: bool = False) -> No
         for j, q in enumerate(reversed(lines)):
             pen.text((x * k, (y - j * size * 1.02) * k), q, font=font, fill=color, anchor="ms", stroke_width=round(size * k * 0.13), stroke_fill="black")
 
-    for i, say in enumerate(says if not hour else []):
-        left, right = max(0, i * edge - slant * 0.93), min(W, (i + 1) * edge - slant * 0.93)
-        write(say, (left + right) / 2, H - 34, 52, right - left - 30)
     if hour:
         write("1 HOUR", W / 2, H - 28, 150, W - 80, "#ffd21f")
     sheet.resize((W, H), Image.LANCZOS).save(to, quality=92)
@@ -181,16 +161,15 @@ def poster(files: list[str], says: list[str], to: str, hour: bool = False) -> No
 
 def picture(memory, picked: list[dict], to: str, hour: bool = False) -> bool:
     have = {f["name"]: f["id"] for f in memory.drive.list_files(memory.folder)}
-    files, says, seen = [], [], set()
+    files, seen = [], set()
     for s in [*{p["story"]: p for p in reversed(picked)}.values()][::-1] + picked:           # different stories first
         if s["key"] not in seen and (n := f"thumb_{s['day']}_{s['place']:02d}.jpg") in have and len(files) < 4:
             seen.add(s["key"])
             files.append(out(f"t{len(files)}.jpg"))
-            says.append(few(s["title"]))
             memory.drive.download(have[n], files[-1])
     if len(files) < 3:
         return False
-    poster(files, says, to, hour)
+    poster(files, to, hour)
     return True
 
 

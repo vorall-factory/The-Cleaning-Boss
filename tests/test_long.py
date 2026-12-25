@@ -26,9 +26,8 @@ def test_thumbnail(tmp_path):
     from PIL import Image
     for i in range(4):
         Image.new("RGB", (1080, 1920), ("red", "blue", "green", "pink")[i]).save(tmp_path / f"{i}.jpg")
-    long.poster([str(tmp_path / f"{i}.jpg") for i in range(4)], [long.few(t) for t in ("The Elevator Won't Let Us HOME 🛗", "DUCKS Teach on This Floor", "This Slime Is COLLECTING Us", "Pudding")], str(tmp_path / "p.jpg"), True)
+    long.poster([str(tmp_path / f"{i}.jpg") for i in range(4)], str(tmp_path / "p.jpg"), True)
     assert Image.open(tmp_path / "p.jpg").size == (1280, 720)
-    assert long.few("This Slime Is COLLECTING Us 🟢🖼️") == "slime is collecting" and long.few("DUCKS Teach on This Floor 🦆🛗") == "ducks teach"
 
 
 def test_shorts_are_joined(tmp_path):
