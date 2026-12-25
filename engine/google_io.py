@@ -14,6 +14,7 @@ from email.mime.text import MIMEText
 import base64
 
 from google.oauth2.credentials import Credentials
+from . import guard
 from googleapiclient.errors import HttpError
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload, MediaIoBaseUpload
@@ -179,6 +180,9 @@ class YouTube:
     def upload(self, path: str, meta: dict, publish_at_iso: str | None, category_id: str = "10",
                ai_disclosure: bool = False, notify: bool = True) -> str:
         """publish_at_iso: scheduled public video. None: an UNLISTED video (website library), live at once."""
+        guard.words(meta.get("title"), meta.get("description"))          # the last guardrail before YouTube
+        if not guard.room(self):
+            raise NoRoom(f"[guard] {guard.MOST} uploads in 24 hours are enough")
         meta = safe_meta(meta)                     # YouTube rejects < > and over-long titles
         status = {"privacyStatus": "private", "publishAt": publish_at_iso} if publish_at_iso else {"privacyStatus": "unlisted"}
         body = {
@@ -221,6 +225,11 @@ class YouTube:
 
     def rename(self, video_id: str, title: str) -> None:
         """A new title for a video that is not public yet."""
+        try:
+            guard.words(title)
+        except guard.Stop as e:
+            print(e)
+            return
         r = self.svc.videos().list(part="snippet,status", id=video_id).execute(num_retries=3).get("items") or []
         if not r or r[0]["status"].get("privacyStatus") != "private":
             return

@@ -21,7 +21,7 @@ import zipfile
 import requests
 from PIL import Image, ImageDraw, ImageEnhance, ImageOps
 
-from . import bot, google_io, review
+from . import guard, bot, google_io, review
 from .bot import NY, github, now
 from .show import CONFIG, out
 
@@ -183,6 +183,7 @@ def again() -> int:
 
 
 def main(only_try: bool = False) -> int:
+    guard.lock(CONFIG)
     today = now().date()
     at = dt.datetime.combine(today, dt.time.fromisoformat(AT), NY)
     if not only_try and (not CONFIG["posting"]["active"] or DAYS[today.weekday()] not in CONFIG["long"]["days"] or now() > at + dt.timedelta(hours=5)):
