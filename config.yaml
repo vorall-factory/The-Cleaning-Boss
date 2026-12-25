@@ -8,7 +8,7 @@ post_times:            # New York time, the same as the other channels
   short: ["07:00", "11:30", "13:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00"]
 
 posting:
-  active: false            # until Jimmy says: make it live
+  active: true             # Jimmy said: make it live (Dec 24, 2026)
   from: 2026-12-25         # the first day
   hours_ahead: 30          # how early the videos are made
   at_once: 3               # videos GitHub makes at the same time
