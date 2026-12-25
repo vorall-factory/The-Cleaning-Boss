@@ -1,0 +1,34 @@
+title: Something Lives BEHIND The Lockers 👀
+seconds: 95
+idea: Eleven students are missing, and only Kerry can hear what the hallway is thinking.
+creature: fur orange blob eyes=3 mustache
+thumb: thing=creature tface=dizzy
+In this school, the lockers are eating people. | run dex:panic,mia:run thing=creature tface=evil ; close dex:stand:scream word=eating
+It started on Monday, with Kyle. Kyle went to get his math book. | walk x4:walk:calm ; empty word=book
+Nobody saw Kyle again. Nobody was sad either. Everybody thought he moved. | phone chat=WHERE_IS_KYLE/WHO_IS_KYLE/HE_MOVED/LOL_OK ; scene mia:shrug,brock:shrug:flat word=everybody
+On Tuesday, it was four people. On Wednesday, it was the whole chess club. | crowd x2:stand:calm face=calm place=library ; empty place=library fx=pop word=chess
+The principal said, we have no problem. | scene principal:hips:mad place=office ; sign principal:point sign=NO_PROBLEM place=hall word=problem
+But Kerry can read minds. That's why he's never late, and always bored. | mind kerry:read,principal:stand:mad thinks=WE_HAVE_A_PROBLEM place=office ; close kerry:stand:cool place=hall word=late
+He knows what's for lunch. He knows who likes who. He knows what the teacher is thinking right now. | lunch kerry:sit:smug,zoe:eat:happy ; thought teacher:stand:calm thought=duck place=class word=teacher
+It's a duck. It's always a duck. | close kerry:stand:flat place=class ; poster thing=duck tface=star place=class word=always
+So on Thursday, Kerry walked down the hallway, and he listened. | walk kerry:walk:smug place=hall time=night
+Locker. Locker. Locker. Nothing. | close kerry:read:cool ; empty word=nothing
+And then locker one hundred and twelve thought, ooh, he looks crunchy. | thought kerry:stand:shock thinks=OOH_CRUNCHY ; close kerry:stand:shock word=crunchy
+Lockers don't think. | scene kerry:stand:flat,dex:shrug:scared
+Kerry knocked. Three eyes opened. | peek kerry:stand:calm thing=creature tface=huge ; close thing=creature tface=huge word=three
+It was as big as the hallway. It had a mustache. Nobody could explain the mustache. | huge kerry:stand,dex:panic thing=creature tface=evil fx=grow time=day ; close thing=creature tface=calm word=mustache
+It took Dex first. Dex is always first. | grab dex:fall,kerry:hands thing=creature
+It took the coach. It took the lunch lady, and she hit it with a spoon. | grab coach:fall:mad thing=creature place=gym ; grab lunchlady:fall:mad,x2:hands thing=creature place=cafe word=lunch
+Everybody ran. Kerry didn't. Kerry listened. | run mia:run,brock:panic thing=creature place=hall ; close kerry:read:cool word=listened
+And under all that fur, the monster was thinking one very small thing. | mind kerry:read thing=creature tface=sad thinks=NOBODY_SITS_WITH_ME
+Nobody sits with me at lunch. | thought thing=creature tface=sad thinks=NOBODY_SITS_WITH_ME ; close kerry:stand:sad word=lunch
+Oh, said Kerry. | close kerry:talk:sad feel=hush
+So where is everybody? asked Zoe. Kerry looked at its belly. The belly waved. | scene zoe:talk:shock,kerry:point:calm thing=creature tface=shut ; thing kerry:wave:happy thing=creature tface=calm word=waved
+Inside, it was very nice. They had couches. The chess club was winning. | crowd x5:sit:happy place=belly face=happy ; scene dex:cheer:happy,coach:sit:happy place=belly word=chess
+Kyle was the king now. He did not want to come out. | scene x4:fold:proud,x7:kneel:happy place=belly ; close x4:stand:smug place=belly word=not
+So Kerry made a deal. | thing kerry:talk:smug thing=creature tface=happy place=hall
+Now the monster sits with them at lunch. It eats with its mouth closed. Mostly. | lunch kerry:sit:smug,zoe:sit:happy,dex:sit:scared thing=creature tface=happy ; close thing=creature tface=shut place=cafe word=mostly
+It has a student card. It has a B in history. | poster thing=creature tface=star place=class ; lesson kerry:sit:smug,mia:sit:shock word=history
+And everybody came home, except Kyle. | crowd mia:cheer:happy place=yard face=happy ; scene x4:wave:proud place=belly word=kyle
+Then on Friday, Kerry walked past the gym, and he heard something else. | walk kerry:walk:smug place=hall ; close kerry:stand:shock word=else
+It was much bigger. And it was thinking, where is my baby? | huge kerry:hands,dex:panic thing=creature tface=evil place=yard ; thought kerry:stand:scream thinks=WHERE_IS_MY_BABY place=yard word=baby feel=scary

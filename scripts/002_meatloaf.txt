@@ -1,0 +1,33 @@
+title: The Cafeteria Meatloaf WOKE UP 🍖
+seconds: 95
+idea: The meatloaf has been in the cafeteria since 1994. Today it had a thought.
+creature: meat blob eyes=2 tray
+thumb: thing=creature tface=huge
+In this school, the meatloaf is older than the teachers. | poster thing=creature tface=flat place=cafe ; scene teacher:hands:shock,coach:hands:shock place=cafe word=teachers
+The lunch lady made it in nineteen ninety four. Nobody finished it. Nobody ever will. | scene lunchlady:hips:proud place=cafe ; lunch brock:sit:sad,x2:sit:dead,x5:sit:cry word=finished
+Every day she puts it out. Every day she puts it back. | thing lunchlady:talk:happy thing=turkey tsize=0.9 ; scene lunchlady:hold:mad word=back
+Kerry hates lunch, because Kerry can read minds, and forty people thinking about fries is very loud. | mind kerry:read,x3:sit:happy thought=fries thinks=FRIES ; close kerry:stand:dead word=loud
+Fries. Fries. Pizza. Did I lock my bike. Fries. | thought x2:stand:star thinks=FRIES ; thought x5:stand:scared thinks=MY_BIKE word=bike
+And then, a new one. A deep one. It thought, who am I? | close kerry:stand:shock ; thought kerry:stand:shock thinks=WHO_AM_I word=who
+Kerry looked at Dex. It wasn't Dex. Dex was thinking about a hamster. | scene kerry:point:think,dex:sit:happy ; thought dex:stand:happy thought=hamster thinks=HAMSTER word=hamster
+Kerry looked at the meatloaf. The meatloaf looked at Kerry. | close kerry:stand:shock ; close thing=creature tface=huge word=meatloaf
+It opened one eye. Then it opened the other one. They were peas before. | poster thing=creature tface=dizzy ; scene kerry:hands:shock,zoe:hands:shock word=peas
+Don't eat that, said Kerry. Nobody was going to. | scene kerry:shout:yell,brock:shrug:flat ; crowd x3:shrug:flat face=flat word=nobody
+Then Brock poked it with a fork, because Brock is Brock. | thing brock:point:smug thing=creature tface=flat tsize=1.6 ; close brock:stand:smug word=because
+It ate the fork. It ate the tray. It wears the tray now. | thing brock:hands:shock thing=creature tface=happy ; poster thing=creature tface=star word=wears
+And it grew, one table at a time. | huge kerry:hands,zoe:hands thing=creature tface=evil fx=grow
+It ate the salad bar. It ate the vending machine. It ate the vending machine's plug, and then it had a lot of energy. | huge lunchlady:hips:mad thing=creature tface=happy ; thing dex:panic thing=creature tface=dizzy tmove=shake word=energy
+Everybody ran to the gym. The meatloaf doesn't do stairs. The gym has no stairs. | run mia:run,dex:panic thing=creature ; huge coach:panic,brock:panic thing=creature place=gym word=gym
+The coach threw forty dodgeballs at it. It said thank you. | many coach:shout:yell thing=creature place=gym ; close thing=creature tface=happy place=gym word=thank
+Kerry, do something, said Zoe. So Kerry put two fingers on his head, and he listened. | scene zoe:shout:yell,kerry:stand:smug place=gym ; close kerry:read:cool place=gym word=fingers
+And the meatloaf thought, thirty years. Thirty years, and nobody took one bite. | mind kerry:read thing=creature tface=sad thinks=NOT_ONE_BITE place=gym ; close thing=creature tface=sad word=nobody
+The whole gym was quiet. Everybody looked at the floor. | crowd x2:stand:sad face=sad place=gym feel=hush
+Somebody has to, said Kerry. And everybody looked at Dex. | scene kerry:talk:sad,mia:point:calm place=gym ; close dex:stand:scream place=gym word=dex
+Dex took one bite. One. He cried a little. | thing dex:eat:cry thing=creature tface=huge place=gym ; close dex:eat:cry place=gym word=cried
+It's good, said Dex. | close dex:talk:cry place=gym feel=hush
+He was lying. Kerry knew. Kerry said nothing. | mind kerry:fold:smug,dex:stand:cry thinks=IT_TASTES_LIKE_1994 place=gym ; close kerry:stand:smug place=gym word=nothing
+And the meatloaf was so happy, it went small again, and lay down on its plate, and closed its eyes. | thing dex:wave:happy thing=creature tface=happy fx=shrink place=gym ; poster thing=creature tface=shut place=cafe word=closed
+Lunch was saved. The lunch lady wiped her eyes with a potato. | crowd lunchlady:cheer:cry place=cafe face=happy ; close lunchlady:stand:cry place=cafe word=eyes
+Tomorrow, she said, we're having the soup. | scene lunchlady:talk:happy,kerry:stand:calm place=cafe
+And from the big pot in the back, Kerry heard a very small voice. | walk kerry:walk:calm place=cafe ; close kerry:stand:shock word=small
+It said, finally. | thought kerry:stand:scream thinks=FINALLY feel=scary

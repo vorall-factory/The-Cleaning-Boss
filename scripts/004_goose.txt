@@ -1,0 +1,33 @@
+title: Our Substitute Teacher Is A GOOSE 🪿
+seconds: 95
+idea: The new substitute has a tie, a car and one very loud thought. Nobody else has noticed that it is a goose.
+creature: fur gray bird eyes=2 tie
+thumb: thing=creature tface=evil
+In this school, the substitute teacher is a goose. | poster thing=creature tface=flat place=class ; lesson dex:sit:shock,mia:sit:flat word=goose
+Nobody said anything. That's the crazy part. | crowd x3:stand:flat place=class face=flat ; close kerry:stand:flat place=class word=crazy
+It had a tie. It had a coffee. It wrote its name on the board, and its name was Mister Gary. | scene kerry:fold:think thing=creature tface=flat place=class board=MISTER_GARY ; close thing=creature tface=calm place=class word=mister
+That's a goose, said Dex. | scene dex:point:shock,kerry:stand:flat place=class
+That's rude, said Mia. | close mia:talk:mad place=class
+Kerry read its mind, just to be sure. It was one word, very loud. Bread. | mind kerry:read thing=creature tface=flat thinks=BREAD place=class ; close kerry:stand:dead place=class word=bread
+And it was a good teacher. That was the problem. | lesson zoe:sit:star,brock:sit:star face=star ; crowd x2:cheer:happy place=class face=star word=good
+It honked once, and everybody understood fractions. | close thing=creature tface=evil place=class fx=shake ; lesson brock:sit:shock,dex:sit:star face=shock word=understood
+Brock got an A. Brock cried. His mother framed it. | scene brock:cheer:cry,mia:hands:shock place=class ; close brock:stand:cry place=hall word=framed
+So the principal gave Mister Gary a job. Then a bigger job. Then he gave him the office. | scene principal:point:proud thing=creature tface=calm place=office ; thing principal:shrug:shock thing=creature tface=happy place=office word=office
+And every time it got a bigger job, the goose got bigger. | huge principal:hands,teacher:hands thing=creature tface=calm fx=grow place=hall
+By Thursday, it did not fit through the door. They moved the door. | huge janitor:hips:mad thing=creature tface=flat ; scene janitor:hold:mad,coach:hold:sad place=yard word=moved
+By Friday, there were new rules. No running. No dogs. All sandwiches go to the office. | sign mia:hands:shock sign=ALL_BREAD_TO_OFFICE ; run x3:walk,x5:walk word=running
+Eight hundred sandwiches a day. The goose was as big as the school. | many principal:hands thing=toast count=26 place=office ; huge kerry:hands,zoe:hands thing=creature tface=evil place=yard word=school
+Somebody should say something, said Zoe. Everybody looked at their shoes. | scene zoe:hips:mad,kerry:stand:flat place=yard ; crowd x2:stand:calm place=yard face=scared word=everybody
+What if we're wrong? What if it's just a very big man? | close mia:talk:scared place=yard ; thought x3:stand:think thinks=IS_IT_A_MAN place=yard word=man
+So Kerry went up to it, all by himself, with nothing in his hands. | walk kerry:walk:smug place=yard ; thing kerry:stand:smug thing=creature tface=evil place=yard word=nothing
+And he listened again, deeper this time. Under bread, there was another word. | mind kerry:read thing=creature tface=evil thinks=BREAD place=yard ; close kerry:read:cool place=yard word=another
+It was help. | thought thing=creature tface=sad thinks=HELP place=gym feel=hush
+I'm a goose, it thought. I came in to get warm. Somebody gave me a tie. | mind kerry:stand:sad thing=creature tface=sad thinks=I_AM_A_GOOSE place=gym ; close thing=creature tface=sad place=gym word=tie
+I don't know what fractions are. | close thing=creature tface=dizzy place=gym
+So Kerry turned around, and he said it, very loud, to all of them. It's a goose. | scene kerry:shout:yell place=yard thing=creature tface=huge ; crowd x2:hands:shock place=yard face=shock word=goose
+And six hundred and forty one people said, oh, thank you. | crowd x5:cheer:happy place=yard face=happy
+They took off the tie. It went small, with a little pop. | poster thing=creature tface=happy place=yard ; thing kerry:wave:happy thing=creature tface=happy fx=shrink place=yard word=small
+It flew away, over the parking lot. It didn't look back. It took one sandwich. | empty place=yard ; thought kerry:stand:happy thought=toast thinks=BYE place=yard word=sandwich
+On Monday, they got a real substitute. He was tall. He was nice. He had a very long coat. | scene x4:wave:happy place=class ; lesson dex:sit:happy,kerry:sit:calm word=coat
+Kerry read his mind. Then he read it again. | mind kerry:read,x4:stand:happy thinks=WE_ARE_THREE_RACCOONS place=class ; close kerry:stand:shock place=class word=again
+Nobody say anything, said Kerry. | close kerry:talk:flat place=class feel=scary

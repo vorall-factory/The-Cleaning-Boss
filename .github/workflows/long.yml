@@ -1,0 +1,35 @@
+name: Make the long video
+
+# OWNER RULE: a long video is several finished Shorts put together (different stories). Nothing is drawn, so this takes minutes.
+# It looks four times before 2:30 PM New York time and once after, so it is made even when GitHub skips a turn; on other days it does nothing.
+on:
+  schedule:
+    - cron: "11 14 * * *"
+    - cron: "11 16 * * *"
+    - cron: "41 17 * * *"
+    - cron: "21 18 * * *"
+    - cron: "11 20 * * *"
+  workflow_dispatch:
+    inputs:
+      what: {description: "try = make one now and only save it in Drive (empty: today's, if it is a day for one)", required: false, default: "try"}
+
+concurrency: {group: long, cancel-in-progress: false}
+permissions: {actions: read, contents: read}
+
+jobs:
+  long:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      PYTHONUNBUFFERED: "1"
+      GITHUB_TOKEN: ${{ github.token }}
+      GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+      GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+      DRIVE_REFRESH_TOKEN: ${{ secrets.DRIVE_REFRESH_TOKEN }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -q -r requirements.txt requests
+      - run: python -m engine.long ${{ inputs.what }}

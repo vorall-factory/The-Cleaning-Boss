@@ -1,0 +1,9 @@
+{
+  "name": "cories-world",
+  "private": true,
+  "type": "module",
+  "scripts": { "format": "prettier --write \"studio/*.js\"" },
+  "dependencies": { "three": "0.188.0", "esbuild": "0.28.2" },
+  "devDependencies": { "prettier": "^3.4.0" },
+  "prettier": { "printWidth": 130 }
+}

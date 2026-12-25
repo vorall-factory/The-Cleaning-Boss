@@ -1,0 +1,12 @@
+# KERRY - the owner's rules (Jimmy, Dec 24, 2026)
+- The world is a high school of today, and it looks **super real**: bricks, hallway with lockers, classrooms, cafeteria, gym, library, office. "Super close to human, very realistic", like Kenny's world.
+- Kerry is **the cool kid of the high school, and he can read people's minds**. We see the thoughts in a bubble over the head.
+- The people are block people with **big block arms, like the ones in Kenny**, and simple drawn faces.
+- The stories happen in the high school and show what happens in today's high schools. Every video is its own story. They must be silly.
+- There are **unreal, funny, gigantic creatures** in the stories (a giant monster that hides in the school while kids go missing is only one example, never only that story). `studio/beasts.js` builds them: every story has its own.
+- People who disappear are always fine. No weapons, no attack on a school, no blood, nobody is laughed at for how he looks, no romance.
+- Every story starts with "In this school". The same narrator as our other channels.
+- All characters are our own designs. No Roblox or other company's names, characters or logos, and no copied stories.
+- The thumbnail is the weirdest character on the screen, one big face, no words.
+- Silly is enough: "these are silly videos, as long as there is something to watch it's fine".
+- Long videos are finished Shorts joined together, different stories, nothing is drawn again.

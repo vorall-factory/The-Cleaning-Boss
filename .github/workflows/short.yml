@@ -1,0 +1,104 @@
+name: Make a Short by itself
+
+# The bot starts this for every Short it wrote: voices, drawing on several machines, a check from end to end, then YouTube.
+# With "sample" it writes a new story and only saves the video in Drive.
+on:
+  workflow_dispatch:
+    inputs:
+      day: {description: "The day, YYMMDD (or: sample)", required: true, default: "sample"}
+      place: {description: "Its place in the day, 1 to 10 (for a sample: the number of the story)", required: true, default: "2"}
+      seconds: {description: "Only for a sample: 95 or 170", required: false, default: "95"}
+
+run-name: "Short ${{ inputs.day }} ${{ inputs.place }}"
+
+concurrency:
+  group: short-${{ inputs.day }}-${{ inputs.place }}
+
+env:
+  PYTHONUNBUFFERED: "1"
+  PIECES: "6"
+  NAME: ${{ inputs.day == 'sample' && 'sample_1' || format('{0}_{1}', inputs.day, inputs.place) }}
+  WHAT: ${{ inputs.day == 'sample' && 'sample 1' || format('{0} {1}', inputs.day, inputs.place) }}
+
+jobs:
+  voices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12", cache: pip}
+      - uses: actions/setup-node@v5
+        with: {node-version: 22, cache: npm}
+      - uses: actions/cache@v4
+        with: {path: models, key: kokoro-v1.0}
+      - run: pip install -q -r requirements.txt && npm ci --omit=dev && python -m playwright install chromium-headless-shell
+      - name: The story
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          DRIVE_REFRESH_TOKEN: ${{ secrets.DRIVE_REFRESH_TOKEN }}
+        run: python -m engine.bot ${{ inputs.day == 'sample' && format('sample {0} {1}', inputs.place, inputs.seconds) || format('fetch {0} {1}', inputs.day, inputs.place) }}
+      - run: python -m engine.story $NAME --voices
+      - uses: actions/upload-artifact@v4
+        with: {name: sound, path: out, retention-days: 3}
+
+  draw:
+    needs: voices
+    runs-on: ubuntu-latest
+    timeout-minutes: 125
+    strategy:
+      matrix: {piece: [1, 2, 3, 4, 5, 6]}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12", cache: pip}
+      - uses: actions/setup-node@v5
+        with: {node-version: 22, cache: npm}
+      - run: pip install -q -r requirements.txt && npm ci --omit=dev && python -m playwright install chromium-headless-shell
+      - uses: actions/download-artifact@v5
+        with: {name: sound, path: out}
+      - name: Draw this machine's piece
+        run: |
+          for i in 1 2; do         # a piece that crashes is drawn once more
+            time timeout 100m python -m engine.story $NAME --piece ${{ matrix.piece }} --of $PIECES && exit 0
+          done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        with: {name: "piece-${{ matrix.piece }}", path: "out/*_0${{ matrix.piece }}.mp4", retention-days: 3}
+
+  join:
+    needs: draw
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+      GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+      DRIVE_REFRESH_TOKEN: ${{ secrets.DRIVE_REFRESH_TOKEN }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -q -r requirements.txt requests
+      - uses: actions/download-artifact@v5
+        with: {path: out, merge-multiple: true}
+      - run: python -m engine.story $NAME --join --of $PIECES
+      - uses: actions/upload-artifact@v4
+        with: {name: video, path: "out/${{ env.NAME }}.mp4", retention-days: 7}
+      - name: Check it and post it
+        run: python -m engine.bot finish $WHAT
+
+  # When a Short is done, the channel's bot looks right away what comes next, so it never waits for GitHub's timer.
+  next:
+    needs: join
+    if: always() && inputs.day != 'sample'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {actions: write}
+    steps:
+      - run: gh workflow run bot.yml --repo "$GITHUB_REPOSITORY" --ref main
+        env: {GH_TOKEN: "${{ github.token }}"}

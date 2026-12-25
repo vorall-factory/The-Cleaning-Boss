@@ -1,0 +1,33 @@
+title: The Homework ATE The Dog 📝
+seconds: 95
+idea: Nobody did their homework for a year, so the homework came to school by itself.
+creature: paper tall eyes=2 tie
+thumb: thing=creature tface=evil
+In this school, the homework comes to you. | huge dex:panic,mia:panic thing=creature tface=evil ; close dex:stand:scream word=you
+Because last year, nobody did it. Not one page. Not even Zoe, and Zoe does homework for fun. | lesson dex:sit:proud,brock:sit:flat ; scene zoe:shrug:scared,brock:fold:smug word=zoe
+They said the dog ate it. All six hundred and forty one of them. Same dog. | crowd x3:shrug:calm place=class face=calm ; poster thing=dog tface=flat word=same
+The dog's name is Potato. He was very tired of it. | thing dex:stand:calm thing=dog tface=flat ; thought x2:stand:calm thought=dog thinks=NOT_ME word=tired
+So the homework stayed in a box, in the basement, in the dark, and it got angry. | empty time=night ; peek janitor:stand:calm thing=creature tface=evil time=night word=angry
+On Monday morning, it stood up. | poster thing=creature tface=evil time=day ; walk kerry:walk:smug place=hall word=stood
+It was nine feet tall. It was made of math. It had a tie, because it was serious. | huge kerry:stand,zoe:hands thing=creature tface=flat fx=grow ; close thing=creature tface=flat word=tie
+It walked into room one hundred and one, and it said, seven times eight. | thing teacher:hands:shock thing=creature tface=evil place=class ; close thing=creature tface=evil place=class word=seven
+Nobody moved. | lesson dex:sit:scared,mia:sit:scared face=scared feel=hush
+Brock said, twelve. | close brock:talk:proud place=class
+It folded Brock into a little boat. | grab brock:fall,mia:hands thing=creature place=class ; tiny brock:stand:shock word=boat
+He was fine. He was just a boat for a while. | tiny brock:shrug:flat,dex:hands:shock ; close dex:stand:shock place=class word=while
+Then it went from room to room. Spelling. History. Fractions. By lunch, there were ninety boats. | run mia:run,x3:panic thing=creature place=hall ; many zoe:hands thing=boat count=24 word=ninety
+Give it the answers, said the principal. We don't have the answers, said the teachers. | scene principal:shout:yell,teacher:shrug:scared place=office ; close teacher:talk:scared place=office word=teachers
+But Kerry can read minds. And paper is mostly mind. | walk kerry:walk:smug place=hall ; close kerry:read:cool word=paper
+He looked at the big angry thing with its two big eyes. And he laughed. | mind kerry:read thing=creature tface=evil thinks=I_DON'T_KNOW_EITHER ; close kerry:stand:grin word=laughed
+It doesn't know, said Kerry. | scene kerry:point:grin,zoe:hands:shock thing=creature tface=huge
+What? said the homework. | close thing=creature tface=huge feel=hush
+Seven times eight. You don't know it. You've been asking all day because you don't know it. | thing kerry:point:smug thing=creature tface=dizzy ; close kerry:talk:smug word=day
+The homework went a little bit pink. That's hard for paper. | poster thing=creature tface=dizzy ; thought thing=creature tface=sad thinks=PLEASE_DON'T_TELL word=hard
+And Zoe pulled up a chair. | scene zoe:point:happy,kerry:stand:smug place=library
+They sat in the library until it was dark. Six hundred and forty one people and one very big page. | crowd zoe:talk:happy place=library face=happy ; thing zoe:talk:happy thing=creature tface=happy place=library time=night word=dark
+Fifty six, it said, in the end. Fifty six! | close thing=creature tface=star place=library ; crowd x2:cheer:happy place=library face=happy word=fifty
+It was so happy it unfolded everybody. | many kerry:cheer:happy thing=boat count=16 tmove=float place=hall time=day ; scene brock:cheer:happy,mia:cheer:happy word=unfolded
+Brock still floats. | close brock:stand:proud fx=pop
+And on Tuesday, everybody did their homework. The homework did its homework too. | lesson kerry:sit:smug,zoe:sit:happy face=happy ; poster thing=creature tface=happy place=class word=homework
+Only one person didn't. | crowd x3:point:calm place=class face=calm feel=hush
+He said the homework ate it. | scene dex:shrug:happy,teacher:hips:mad thing=creature tface=huge place=class ; close thing=creature tface=huge place=class word=ate
