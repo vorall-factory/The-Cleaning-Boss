@@ -5,7 +5,7 @@ from engine.show import CONFIG
 
 def test_nothing_changed_in_the_schedule():
     assert CONFIG["short"]["a_day"] == 10 and len(CONFIG["post_times"]["short"]) == 10 and CONFIG["short"]["seconds"] == {95: 5, 170: 5}
-    assert len(CONFIG["long"]["days"]) == 3
+    assert CONFIG["long"]["dates"] == [1, 15]
 
 
 def test_no_banned_voice():

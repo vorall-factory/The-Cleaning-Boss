@@ -1,4 +1,4 @@
-"""The long videos, 3 a week. OWNER RULE (Jimmy, Dec 24, 2026): a long video is several finished Shorts put together, different stories,
+"""The long videos, 2 a month (since Dec 25, 2026). OWNER RULE (Jimmy, Dec 24, 2026): a long video is several finished Shorts put together, different stories,
 different worlds. Nothing is drawn again.
 
 python -m engine.long            # if today is a day for a long video and it is not made yet: makes it and sets it on YouTube for its time
@@ -25,7 +25,6 @@ from . import guard, bot, google_io, review
 from .bot import NY, github, now
 from .show import CONFIG, out
 
-DAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 AT = CONFIG["post_times"].get("long", "14:30")
 SHORTEST, LONGEST = (m * 60 for m in CONFIG["long"]["minutes"])
 FF = review.FFMPEG
@@ -186,7 +185,7 @@ def main(only_try: bool = False) -> int:
     guard.lock(CONFIG)
     today = now().date()
     at = dt.datetime.combine(today, dt.time.fromisoformat(AT), NY)
-    if not only_try and (not CONFIG["posting"]["active"] or DAYS[today.weekday()] not in CONFIG["long"]["days"] or now() > at + dt.timedelta(hours=5)):
+    if not only_try and (not CONFIG["posting"]["active"] or today.day not in CONFIG["long"]["dates"] or now() > at + dt.timedelta(hours=5)):
         print("[long] nothing to do today")
         return 0
     memory, name = bot.Memory(), f"long_{today:%y%m%d}.json"

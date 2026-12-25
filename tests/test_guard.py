@@ -24,7 +24,7 @@ def test_the_numbers_are_the_owners():
 
 
 def test_what_is_never_allowed():
-    for bad in ("He has a gun.", "Play Roblox now", "Win a gift card", "https://x.y", "They go to Minecraft", "She is his girlfriend", "He killed them"):
+    for bad in ("He has a gun.", "Fun #shorts", "Play Roblox now", "Win a gift card", "https://x.y", "They go to Minecraft", "She is his girlfriend", "He killed them"):
         with pytest.raises(guard.Stop):
             guard.words(bad)
     guard.words("The slime ate the bus, the mayor and Frank's other car.", "The class assignment", "A gungy grassy skill", "Everybody was scared")

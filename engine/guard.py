@@ -15,7 +15,7 @@ import re
 
 SHORTS, SECONDS = 10, {95: 5, 170: 5}                              # 5 of 1:35 and 5 of 2:50 a day
 TIMES = ["07:00", "11:30", "13:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00"]
-LONG_DAYS, LONG_MINUTES, LONG_AT = ["Mon", "Wed", "Fri"], [8, 10], "14:30"
+LONG_DATES, LONG_MINUTES, LONG_AT = [1, 15], [8, 10], "14:30"              # 2 long videos a month
 NARRATOR = "am_echo"
 MOST = 30                                                          # a normal day is 10 or 11, a day of catching up is 21
 
@@ -29,6 +29,7 @@ NEVER = {
     "hate": r"\bnazi|\bhitler|\bracis|\bn[i1]gg|\bfag|\btranny|\bkkk\b",
     "politics and religion": r"\btrump\b|\bbiden\b|\bobama\b|\bputin\b|\bdemocrats?\b|\brepublicans?\b|\babortion|\bjesus\b|\ballah\b|\bmuslim|\bjewish\b",
     "a brand or a show of somebody else": r"\brobl[o0]x|\brobux|\bfortnite|\bminecraft|\bdisney|\bpok[eé]mon|\bpikachu|\bspongebob|\bmarvel\b|\bbatman|\bspider.?man\b|\bsuperman\b|\belsa\b|\bmickey mouse|\bshrek\b|\bmcdonald|\bstarbucks|\bnetflix|\btiktok|\bmrbeast|\bskibidi|\bsonic the",
+    "a hashtag": r"(?<![\w/&?=.-])#[^\W\d]\w*",
     "a link, a sale or a promise": r"https?:|www\.|\.com\b|\bfree money|\bgive.?away\b|\bgift card|\bpromo code|\bclick the link|\blink in bio|\bcash ?app|\bbitcoin|\bcrypto|\bsubscribe (to|and) win",
 }
 BAD = {k: re.compile(v, re.I) for k, v in NEVER.items()}
@@ -63,7 +64,7 @@ def lock(config: dict) -> None:
     wrong = [what for what, ok in (
         ("the number of Shorts", short.get("a_day") == SHORTS and {int(k): v for k, v in short.get("seconds", {}).items()} == SECONDS),
         ("the hours", list(times.get("short", [])) == TIMES and str(times.get("long", LONG_AT)) == LONG_AT),
-        ("the long videos", list(long.get("days", [])) == LONG_DAYS and list(long.get("minutes", [])) == LONG_MINUTES and re.match(r"In This (World|Town) ", str(long.get("title", "")))),
+        ("the long videos", list(long.get("dates", [])) == LONG_DATES and list(long.get("minutes", [])) == LONG_MINUTES and re.match(r"In This (World|Town) ", str(long.get("title", "")))),
         ("the narrator", narrator == NARRATOR and not {v[0] for v in voices.values()} & set(config.get("banned_voices", [])))) if not ok]
     if wrong:
         raise Stop(f"[guard] config.yaml does not say what the owner decided: {', '.join(wrong)}. Nothing is posted.")
