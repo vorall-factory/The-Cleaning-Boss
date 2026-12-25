@@ -118,7 +118,7 @@ def join(files: list[str], to: str) -> list[float]:
 
 
 SMALL = {"the", "a", "an", "this", "my", "our", "his", "her"}
-WEAK = {"is", "the", "a", "an", "on", "of", "to", "in", "with", "and", "has", "for", "into", "my", "our", "at", "from", "are", "was", "it", "won't", "can't", "never", "every", "ate", "eats", "behind", "lives", "runs", "becomes", "us", "me", "who", "that", "he's", "it's"}
+WEAK = {"is", "the", "a", "an", "on", "of", "to", "in", "with", "and", "has", "for", "into", "my", "our", "at", "from", "are", "was", "it", "won't", "can't", "never", "every", "ate", "eats", "behind", "lives", "let", "lets", "runs", "becomes", "us", "me", "who", "that", "he's", "it's"}
 
 
 def few(title: str) -> str:
@@ -127,7 +127,7 @@ def few(title: str) -> str:
     while len(q) > 2 and q[0] in SMALL:
         q = q[1:]
     n = 2
-    while n < min(len(q), 4) and q[n - 1] in WEAK:
+    while n < min(len(q), 5) and q[n - 1] in WEAK:
         n += 1
     while n > 2 and q[n - 1] in WEAK:
         n -= 1
@@ -141,12 +141,13 @@ def poster(files: list[str], says: list[str], to: str, hour: bool = False) -> No
     for i, (f, say) in enumerate(zip(files, says)):
         left = i * edge
         shape = [(left, 0), (left + edge, 0), (left + edge - slant, H), (left - slant, H)]
-        im = ImageOps.fit(Image.open(f).convert("RGB"), (round((edge + slant) * k), H * k), Image.LANCZOS, centering=(0.5, 0.36))
+        x0, x1 = max(0, left - slant), min(W, left + edge)            # only what is seen, so nobody is cut at the two ends
+        im = ImageOps.fit(Image.open(f).convert("RGB"), (round((x1 - x0) * k), H * k), Image.LANCZOS, centering=(0.5, 0.36))
         im = ImageEnhance.Color(ImageEnhance.Contrast(im).enhance(1.06)).enhance(1.15)
         mask = Image.new("L", sheet.size, 0)
         ImageDraw.Draw(mask).polygon([(x * k, y * k) for x, y in shape], fill=255)
         full = Image.new("RGB", sheet.size)
-        full.paste(im, (round((left - slant) * k), 0))
+        full.paste(im, (round(x0 * k), 0))
         sheet.paste(full, (0, 0), mask)
     pen = ImageDraw.Draw(sheet)
     for i in range(1, len(files)):
